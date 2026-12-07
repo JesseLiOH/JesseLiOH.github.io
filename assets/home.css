@@ -63,8 +63,23 @@ button, summary { font: inherit; }
 .text-link, .minor-link { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
 .text-link span, .minor-link span { color: var(--signal); }
 .text-link:hover, .minor-link:hover { color: var(--signal); }
-.front .social-links { display: flex; flex-wrap: wrap; gap: 17px; margin-top: clamp(18px, 2.15vw, 30px); color: var(--secondary); font-size: 13px; }
-.social-links a span { font-size: 12px; }
+/* Social profile marks from Simple Icons. Align the first mark with the copy. */
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-start: clamp(12px, 1.5vw, 22px);
+  margin-inline-start: -10px;
+  color: var(--secondary);
+}
+.social-links a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+}
+.social-links a:focus-visible { color: var(--signal); outline-offset: 0; }
 .hero-image { position: relative; aspect-ratio: 1; width: 100%; max-width: 495px; margin-left: auto; border-radius: 3px; background: var(--panel); }
 .hero-image img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .feature-section, .shelf { border-top: 1px solid var(--rule); padding: clamp(38px, 5vw, 73px) 0; }
@@ -139,7 +154,6 @@ a.shelf-row:hover strong, a.shelf-row:hover > span:last-child { color: var(--sig
   .handles { gap: 3px 12px; margin-top: 14px; }
   .handles span { flex-basis: auto; }
   .handles span + span { padding-left: 12px; border-left: 1px solid #555; }
-  .front .social-links { margin-top: 19px; }
   .hero-image { max-width: none; }
   .section-title { overflow-wrap: anywhere; }
   .feature-pair, .more-work, .shelf { grid-template-columns: minmax(0, 1fr); }
