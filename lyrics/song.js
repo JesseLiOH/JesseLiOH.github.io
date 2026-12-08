@@ -77,11 +77,33 @@ function languageTag(value) {
   return parts.join("-");
 }
 
+const annotationLabels = {
+  en: { furigana: "Furigana", pinyin: "Pinyin" },
+  zh: { furigana: "振假名", pinyin: "拼音" },
+  ja: { furigana: "ふりがな", pinyin: "ピンイン" },
+  fr: { furigana: "Furigana", pinyin: "Pinyin" }
+};
+
 function startReader(versions) {
   const languages = document.getElementById("languages");
   const buttons = Array.from(languages.querySelectorAll("button[data-language]"));
   const picker = document.getElementById("versions");
   const furigana = document.getElementById("furigana");
+  const annotationControl = document.getElementById("furigana-control");
+  const annotationLabel = document.getElementById("annotation-label");
+  let uiLanguage = document.documentElement.lang;
+
+  function updateAnnotationLabel(locale = uiLanguage) {
+    uiLanguage = locale;
+    const language = languageTag(locale).split("-")[0];
+    const labels = annotationLabels[language] || annotationLabels.en;
+    annotationLabel.textContent = lines.lang.toLowerCase() === "zh-cn" ? labels.pinyin : labels.furigana;
+  }
+
+  document.querySelector(".locale")?.addEventListener("change", event => updateAnnotationLabel(event.target.value));
+  new MutationObserver(() => updateAnnotationLabel(document.documentElement.lang))
+    .observe(document.documentElement, { attributeFilter: ["lang"] });
+
   const coverCredit = document.createElement("p");
   coverCredit.id = "credit";
   const tags = versions.map(version => languageTag(version.lang));
@@ -133,7 +155,8 @@ function startReader(versions) {
       coverCredit.remove();
     }
 
-    document.getElementById("furigana-control").hidden = !lines.querySelector("ruby");
+    annotationControl.hidden = !lines.querySelector("ruby rt");
+    updateAnnotationLabel();
   }
 
   for (const button of buttons) {
