@@ -215,4 +215,15 @@ html[data-reader-theme="light"] .song-reader .reader-language:disabled {
 }
 .song-reader #lines rt { font-size: .56em; }
 .song-reader #lines:lang(ja) rt { font-size: .7em; }
+.song-reader #lines[lang="zh-CN" i]:not(.hide-furigana) ruby {
+  ruby-align: center;
+  ruby-overhang: none;
+  padding-inline: .045em;
+}
+.song-reader #lines[lang="zh-CN" i] rt {
+  font: 400 0.5em/1.2 var(--sans);
+  text-align: center;
+  white-space: nowrap;
+}
+.song-reader #lines[lang="zh-CN" i].hide-furigana ruby { display: inline; }
 .song-reader #lines p:empty { min-height: .85em; }
