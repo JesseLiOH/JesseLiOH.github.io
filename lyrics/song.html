@@ -16,10 +16,10 @@
   </script>
   <link rel="stylesheet" href="../assets/home.css?v=site-nav-2">
   <link rel="stylesheet" href="../assets/footer.css">
-  <link rel="stylesheet" href="../assets/sections.css?v=site-nav-2">
+  <link rel="stylesheet" href="../assets/sections.css?v=pinyin">
   <script defer src="catalog.js"></script>
   <script defer src="order.js"></script>
-  <script defer src="song.js?v=named-versions"></script>
+  <script defer src="song.js?v=pinyin"></script>
 </head>
 <body class="inner-page song-reader">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
           <button type="button" class="reader-language" data-language="zh" aria-label="Chinese" aria-pressed="false" disabled>CN</button>
         </div>
         <label id="versions-control" hidden>Version <select id="versions"></select></label>
-        <label id="furigana-control"><input id="furigana" type="checkbox" checked> Show furigana</label>
+        <label id="furigana-control"><input id="furigana" type="checkbox" checked> <span id="annotation-label">Furigana</span></label>
         <label class="reader-theme-switch">
           <input id="reader-light-theme" type="checkbox" role="switch" autocomplete="off">
           <span class="theme-track" aria-hidden="true"></span>
