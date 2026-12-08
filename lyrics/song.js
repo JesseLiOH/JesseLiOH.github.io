@@ -77,11 +77,11 @@ function languageTag(value) {
   return parts.join("-");
 }
 
-const annotationLabels = {
-  en: { furigana: "Furigana", pinyin: "Pinyin" },
-  zh: { furigana: "振假名", pinyin: "拼音" },
-  ja: { furigana: "ふりがな", pinyin: "ピンイン" },
-  fr: { furigana: "Furigana", pinyin: "Pinyin" }
+const readerLabels = {
+  en: { furigana: "Furigana", pinyin: "Pinyin", coverBy: singer => `Cover by ${singer}` },
+  zh: { furigana: "振假名", pinyin: "拼音", coverBy: singer => `由${singer}翻唱` },
+  ja: { furigana: "ふりがな", pinyin: "ピンイン", coverBy: singer => `${singer}によるカバー` },
+  fr: { furigana: "Furigana", pinyin: "Pinyin", coverBy: singer => `Reprise par ${singer}` }
 };
 
 function startReader(versions) {
@@ -91,21 +91,23 @@ function startReader(versions) {
   const furigana = document.getElementById("furigana");
   const annotationControl = document.getElementById("furigana-control");
   const annotationLabel = document.getElementById("annotation-label");
-  let uiLanguage = document.documentElement.lang;
-
-  function updateAnnotationLabel(locale = uiLanguage) {
-    uiLanguage = locale;
-    const language = languageTag(locale).split("-")[0];
-    const labels = annotationLabels[language] || annotationLabels.en;
-    annotationLabel.textContent = lines.lang.toLowerCase() === "zh-cn" ? labels.pinyin : labels.furigana;
-  }
-
-  document.querySelector(".locale")?.addEventListener("change", event => updateAnnotationLabel(event.target.value));
-  new MutationObserver(() => updateAnnotationLabel(document.documentElement.lang))
-    .observe(document.documentElement, { attributeFilter: ["lang"] });
-
   const coverCredit = document.createElement("p");
   coverCredit.id = "credit";
+  let currentSinger;
+  let uiLanguage = document.documentElement.lang;
+
+  function updateReaderLabels(locale = uiLanguage) {
+    uiLanguage = locale;
+    const language = languageTag(locale).split("-")[0];
+    const labels = readerLabels[language] || readerLabels.en;
+    annotationLabel.textContent = lines.lang.toLowerCase() === "zh-cn" ? labels.pinyin : labels.furigana;
+    if (currentSinger) coverCredit.textContent = labels.coverBy(currentSinger);
+  }
+
+  document.querySelector(".locale")?.addEventListener("change", event => updateReaderLabels(event.target.value));
+  new MutationObserver(() => updateReaderLabels(document.documentElement.lang))
+    .observe(document.documentElement, { attributeFilter: ["lang"] });
+
   const tags = versions.map(version => languageTag(version.lang));
   const groups = new Map();
   const remembered = new Map();
@@ -147,16 +149,15 @@ function startReader(versions) {
     lines.lang = tags[index];
     lines.replaceChildren(...version.lines.map(makeLine));
 
-    const singer = version.singer?.trim();
-    if (singer) {
-      coverCredit.textContent = `Cover by ${singer}`;
+    currentSinger = version.singer?.trim();
+    if (currentSinger) {
       lines.after(coverCredit);
     } else {
       coverCredit.remove();
     }
 
     annotationControl.hidden = !lines.querySelector("ruby rt");
-    updateAnnotationLabel();
+    updateReaderLabels();
   }
 
   for (const button of buttons) {
