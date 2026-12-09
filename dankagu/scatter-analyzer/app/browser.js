@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const info = { version: '1.9.3', supportedDlc: 17 };
+  const info = { version: '1.9.4', supportedDlc: 18 };
   // Keep the same unsigned report columns as the web and desktop CSV readers.
   const reportColumns = ['music_id', 'chart_id', 'mode', 'difficulty', 'level', 'accuracy', 'status', 'score',
     'play_count', 'clear_count', 'max_combo', 'note_count', 'official', 'frame_perfect', 'title_ja', 'title_zh_cn', 'title_en'];
@@ -317,7 +317,7 @@
     const next = document.createElement('iframe');
     next.id = 'graph-frame';
     next.title = strings[language].dashboard;
-    next.src = './dashboard.html?ui=site-feedback&lang=' + encodeURIComponent(language);
+    next.src = './dashboard.html?ui=dlc18-v194&lang=' + encodeURIComponent(language);
     if (graph) graph.replaceWith(next);
     else document.body.append(next);
     graph = next;
