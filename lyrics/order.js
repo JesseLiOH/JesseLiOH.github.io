@@ -1,13 +1,13 @@
 function numericCatalogueId(value) {
   const text = String(value ?? "").trim();
-  const id = Number(text);
-  return text && Number.isSafeInteger(id) && id >= 0 ? id : Infinity;
+  return /^\d+$/.test(text) ? BigInt(text) : Infinity;
 }
 
 function compareCatalogueIds(left, right) {
   const a = numericCatalogueId(left);
   const b = numericCatalogueId(right);
-  return a === b ? 0 : a - b;
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }
 
 // Sort once so the index, filters, and song reader see the same order.
@@ -15,9 +15,11 @@ for (const song of lyricCatalog) {
   song.characters?.sort((a, b) => compareCatalogueIds(a.id, b.id));
 }
 
-// Equal keys retain the manager's ascending numeric song_id export order.
-// The public song.id is a URL identifier and does not encode that number.
+// Older exports lack the manual keys and already list ties in numeric song ID order.
 lyricCatalog.sort((a, b) =>
   compareCatalogueIds(a.work?.id, b.work?.id) ||
-  compareCatalogueIds(a.characters?.[0]?.id, b.characters?.[0]?.id)
+  (a.sort1 ?? 0) - (b.sort1 ?? 0) ||
+  (a.sort2 ?? 0) - (b.sort2 ?? 0) ||
+  (a.sort3 ?? 0) - (b.sort3 ?? 0) ||
+  compareCatalogueIds(a.songId, b.songId)
 );
