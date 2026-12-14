@@ -47,7 +47,7 @@
 .filters label, #period, .ev-controls label { display: flex; align-items: center; gap: .35rem; }
 .ta .minor, .filters :is(input,select), .ev-controls select { border: 1px solid #484150; color: var(--paper); border-radius: .4rem; font: .8rem/1.3 var(--sans); min-height: 2rem; background: #201d27; padding: .3rem .48rem; }
 .ta .minor:hover:not(:disabled) { color: var(--purple); border-color: var(--purple); }
-.filters input { width: 6.5em; -moz-appearance: textfield; appearance: textfield; font-family: var(--mono); }
+.filters input { width: 12.5ch; padding-inline: .55ch; -moz-appearance: textfield; appearance: textfield; font-family: var(--mono); }
 .filters input::-webkit-inner-spin-button { appearance: none; }
 #whole { margin-left: auto; }
 .stats { display: flex; flex-wrap: wrap; gap: .22rem .96rem; margin-bottom: .9rem; }
@@ -102,7 +102,8 @@
   #views { gap: .24rem; }
   #views button { font-size: .81rem; padding: .45rem .52rem; }
   #period { order: 3; width: 100%; }
-  .filters input { width: 5.7em; font-size: .75rem; }
+  .filters input { width: 12ch; font-size: .75rem; }
+  #period { column-gap: .26rem; }
   #inspect button:first-of-type { margin-left: 0; }
   .mobile { margin-left: auto; }
   .ev-list :is(th,td) { padding: .32rem .38rem; }
