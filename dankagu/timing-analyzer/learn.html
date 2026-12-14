@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="../../assets/home.css?v=site-nav-2">
   <link rel="stylesheet" href="../../assets/footer.css">
   <link rel="stylesheet" href="./app.css?v=0.10.4">
+  <link rel="stylesheet" href="./guide/viewer.css">
   <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
   <script type="module" src="./language.js"></script>
+  <script type="module" src="./guide/viewer.js"></script>
 </head>
 <body class="manual">
   <a class="skip-link" href="#main" data-zh="跳到正文" data-ja="本文へ移動">Skip to content</a>
@@ -32,7 +34,7 @@
         <img src="./app-icon.svg" width="88" height="88" alt="">
         <div><h1>Timing Analyzer</h1><small>v0.10.4 · Windows 10 / 11 · x64</small></div>
       </div>
-      <p data-zh="两根手指同时按下，为什么只有一边断了连击？把每一轨的按下、松开时间和谱面叠在一起，就能看出是起手偏晚、松手太早，还是漏按了一个音符。" data-ja="同時に押したはずなのに、片方だけコンボが切れた。各レーンでキーを押した時刻と離した時刻を譜面に重ねて、打鍵の遅れ、早すぎる離し、押し漏らしを見分けましょう。">You hit a chord and lost your combo. Did one finger land late, lift too soon or miss a note entirely? Line up each press and release with the chart to see what happened.</p>
+      <p data-zh="明明是同押，为什么其中一轨出现了 Miss？把每一轨的按下、松开时间和谱面叠在一起，就能看出是起手偏晚、松手太早，还是漏按了一个音符。" data-ja="同時に押したつもりなのに、片方だけ Miss になった。各レーンでキーを押した時刻と離した時刻を譜面に重ねて、打鍵の遅れ、早すぎる離し、押し漏らしを見分けましょう。">You hit a chord and lost your combo. Did one finger land late, lift too soon or miss a note entirely? Line up each press and release with the chart to see what happened.</p>
       <nav aria-label="Try Timing Analyzer" data-aria-zh="体验 Timing Analyzer" data-aria-ja="Timing Analyzer を試す">
         <a href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/tag/timing-v0.10.4"><span aria-hidden="true">↓</span><span data-zh="在 GitHub 下载 EXE" data-ja="GitHub で EXE をダウンロード">Download EXE on GitHub</span></a>
         <a data-language href="./"><span data-zh="查看示例报告" data-ja="サンプルレポートを見る">View sample report</span><span aria-hidden="true">→</span></a>
@@ -54,7 +56,9 @@
           <li>
             <h3 data-zh="先停在选曲界面" data-ja="選曲画面で待機する">Stay on song selection</h3>
             <p data-zh="在 Windows 10 或 11 上打开 DankaguPL，再启动分析器。若分析器已打开，点「检测游戏」。等到显示「游戏检查已通过」再继续。" data-ja="Windows 10 または 11 で DankaguPL を開き、分析ツールを起動します。先にツールを開いた場合は「ゲームを確認」を押し、「ゲームの確認が完了しました」と表示されるまで待ちます。">Open DankaguPL on Windows 10 or 11, then launch the analyzer. If it’s already open, click “Check game”. Wait for “Game check passed”.</p>
-            <figure data-shot="main" hidden></figure>
+            <figure data-shot="main" hidden>
+              <figcaption><span data-zh="先核对绿色按钮下方的六个键位。确认与游戏一致后，停在选曲界面，点击「开始录制」。" data-ja="緑のボタンの下にある6つのキーを確認します。ゲームの設定と合っていれば、選曲画面のまま「記録開始」を押します。">Check the six keys below the green button. Once they match the game, click “Start Recording” while you’re still on song selection.</span></figcaption>
+            </figure>
           </li>
           <li>
             <h3 data-zh="对照游戏键位" data-ja="ゲームのキー配置に合わせる">Match your in-game keys</h3>
@@ -63,7 +67,9 @@
               <kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>
             </div>
             <p data-zh="若手柄无法发送可识别的键盘输入，试试「内存模式」。它沿用游戏映射，目标采样间隔为 2 ms，负载较高。需要 Windows 10 1803 或更新版本，且当前游戏版本的输入布局须已通过验证。" data-ja="コントローラーの入力をキーとして取得できない場合は「メモリモード」を試してください。ゲーム内のキー配置をそのまま使います。入力を約 2 ms ごとに読み取るため、PC への負荷が増えます。Windows 10 バージョン 1803 以降で、入力の読み取りに対応したゲーム版が必要です。">If your controller doesn’t send keyboard input, try Memory mode. It uses the game’s lane mapping and more CPU time, with a target polling interval of 2 ms. It requires Windows 10 version 1803 or later and a verified input layout for your game build.</p>
-            <figure data-shot="settings" hidden></figure>
+            <figure data-shot="settings" hidden>
+              <figcaption><span data-zh="图中的挑战倒计时设为 15 秒，默认是 10 秒。在设置窗口继续向下滚动，就能修改保存位置。" data-ja="この例ではチャレンジ開始までの時間を15秒に設定しています。初期値は10秒です。設定画面を下にスクロールすると、保存先を変更できます。">The countdown here is set to 15 seconds. The default is 10. Scroll down in Settings to change the save location.</span></figcaption>
+            </figure>
           </li>
           <li>
             <h3 data-zh="先开始录制，再点挑战" data-ja="記録を開始してからチャレンジへ">Start recording before Challenge</h3>
@@ -80,7 +86,9 @@
           <li data-zh="青色框为谱面" data-ja="水色の枠は譜面">Cyan outlines mark the chart</li>
           <li data-zh="橙色实线为输入" data-ja="オレンジの実線は入力">Orange lines mark your inputs</li>
         </ul>
-        <figure data-shot="timeline" hidden></figure>
+        <figure data-shot="timeline" hidden>
+          <figcaption><span data-zh="从下往上看 L 轨的长押。橙色线超过了青色终点，说明谱面上的长押结束后，玩家才松开了 L 键。" data-ja="L レーンの長押しを下から上にたどります。オレンジの線が水色の終点より上まで伸びているので、終点を過ぎてからキーを離したことが分かります。">Follow the L hold from bottom to top. The orange line extends beyond the cyan end, so the player kept the key down past the end of the hold.</span></figcaption>
+        </figure>
         <dl class="g-rows g-shortcuts">
           <div><dt>Ctrl + <span data-zh="滚轮" data-ja="ホイール">wheel</span></dt><dd data-zh="缩放时间轴，范围为 200–5000 像素/秒。" data-ja="200～5000 ピクセル/秒の範囲で拡大・縮小します。">Zoom from 200 to 5,000 pixels per second.</dd></div>
           <div><dt>Home / End</dt><dd data-zh="跳到歌曲开头或结尾。" data-ja="曲の先頭または末尾に移動します。">Jump to the start or end of the song.</dd></div>
@@ -92,12 +100,15 @@
       <h2 data-zh="从一次 Miss 查起" data-ja="Miss の原因を探る">Trace a Miss</h2>
       <div class="g-body">
         <p class="g-lead" data-zh="在结果窗口左侧点「分析打键时机」。点「Miss」，选一行，再点「前后 2 秒」，查看这次失误前后六轨都发生了什么。双击事件行或按 Enter，就能回到原始时间轴上的对应位置。" data-ja="結果画面の左側で「タイミング分析」を開きます。「Miss」を押して行を選び、「前後 2 秒」でその前後の6レーンを見比べましょう。行をダブルクリックするか Enter を押すと、元の譜面の該当位置に戻れます。">Click “Analyze” on the left of the results window. Click “Miss”, select a row and choose “±2 s view” to see all six lanes around that mistake. Double-click the row or press Enter to jump to the same spot on the original timeline.</p>
-        <figure data-shot="overview" hidden></figure>
+        <figure data-shot="overview" hidden>
+          <figcaption><span data-zh="为什么 3 个 Miss 在图上只有两处标记？点开「Miss 3」就能看到，87.273 秒时 K 轨的长押提前松手，89.994 秒时 S 和 L 两轨同时漏按。" data-ja="Miss は3件なのに、グラフの印はなぜ2か所？「Miss 3」を開くと、87.273秒で K の長押しを早く離し、89.994秒で S と L を同時に押し逃したことが分かります。">Why do three misses appear at just two times? Open “Miss 3”. The K hold ended early at 87.273 s, then S and L were both missed at 89.994 s.</span></figcaption>
+        </figure>
+        <p class="g-tip"><a href="./" data-language data-zh="在交互示例中查看这次演奏 →" data-ja="同じプレイをサンプルレポートで確認する →">Explore this play in the interactive report →</a></p>
         <dl class="g-rows">
           <div><dt data-zh="总览" data-ja="概要">Overview</dt><dd data-zh="从左向右读散点图。点一下锁定某次按下，拖选一段后点「放大选区」。切换密度或 BPM 曲线，看看偏差是否随曲速或密度变化。" data-ja="散布図は左から右へ進みます。点をクリックして固定するか、ドラッグして「範囲を拡大」で詳しく見ます。密度や BPM の変化とずれを見比べましょう。">Read left to right. Click a point to pin it, or drag across a passage and choose “Zoom range”. Compare your timing with note density or BPM when available.</dd></div>
           <div><dt data-zh="分轨统计" data-ja="レーン別">Lanes</dt><dd data-zh="对比六轨中位数，找出偏慢的轨道。点热图单元格查事件，按住 Shift 点击可选中对应时段。" data-ja="各レーンの中央値を比べ、遅れやすいレーンを探します。ヒートマップのセルをクリックするとイベントが表示されます。Shift を押しながらクリックすると、その区間を選択できます。">Compare medians to find a late lane. Click a heatmap cell to see its events or Shift-click to select its time range.</dd></div>
           <div><dt data-zh="同押" data-ja="同時押し">Chords</dt><dd data-zh="横轴是整组偏差的中位数，纵轴是最早与最晚输入的间隔。接近零却位置偏高的点，表示整组落点居中，但各键没按齐。" data-ja="横軸はグループ内のずれの中央値、縦軸は最初と最後の入力の時間差です。横軸の 0 付近で点が高ければ、中心は合っていても各キーを押すタイミングに差があります。">The horizontal axis shows the group’s median error. Height shows the gap between the first and last press. A point high above the 0 ms mark means the group was centred on the beat but the keys landed apart.</dd></div>
-          <div><dt data-zh="长押" data-ja="長押し">Holds</dt><dd data-zh="分开看起手与首次松手。稍早松手也可能是 Perfect，尾端请看 Miss 列。断掉的长押无法在原区间内补按挽回。" data-ja="押し始めと最初に離した時刻を別々に見ます。少し早く離しても Perfect になるので、終点の Miss 欄を確認してください。途中で切れた長押しは押し直しても復活しません。">Check the head and first release separately. A slightly early release can still be Perfect. Check the tail’s Miss column. Pressing again during a failed hold cannot recover it.</dd></div>
+          <div><dt data-zh="长押" data-ja="長押し">Holds</dt><dd data-zh="分开看起手与首次松手。稍早松手也可能是 Perfect，点「尾 Miss」可查看长押尾判定失败的记录。断掉的长押无法在原区间内补按挽回。" data-ja="押し始めと最初に離した時刻を別々に見ます。少し早く離しても Perfect になるので、「終点 Miss」を押して失敗した長押しを確認してください。途中で切れた長押しは押し直しても復活しません。">Check the head and first release separately. A slightly early release can still be Perfect. Select “Tail Miss” to review failed releases. Pressing again during a failed hold cannot recover it.</dd></div>
           <div><dt data-zh="谱型 β" data-ja="譜面傾向 β">Patterns β</dt><dd data-zh="点楼梯、纵连等谱型名称看命中，点 Miss 数看漏按。同一颗音符可有多个标签。开启 Random、Outer Random 或无法核实模式时，此页停用。" data-ja="階段や縦連などの名前でヒットを、Miss 数で打ち逃しを確認します。1ノーツに複数のタグが付くことがあります。Random、Outer Random、モード不明の記録では使えません。">Click a pattern such as a staircase or jack to see hits, or its Miss count to see misses. Tags can overlap. Random, Outer Random and unverified modes disable this tab.</dd></div>
           <div><dt data-zh="事件" data-ja="イベント">Events</dt><dd data-zh="用上下键切换事件。在前后各 100 ms 的六轨输入里，检查是否重复按下、按到了邻轨，或同押少了一键。" data-ja="上下キーでイベントを選びます。前後 100 ms の6レーンを見て、二度押し、隣のレーンへの誤入力、同時押しの抜けを確認します。">Use ↑ and ↓ to step through events. Check the six lanes within ±100 ms for a duplicate press, a neighbouring key or a missing chord input.</dd></div>
           <div><dt data-zh="模拟" data-ja="シミュレーション">Simulation</dt><dd data-zh="改变打键偏移或切换 Expert，点「应用试算」重算整首歌。试算结果可在其他页查看。点「恢复原始」撤销。录制文件和游戏设置保持不变。" data-ja="タップ調整や Expert を変更し、「適用」で曲全体を再計算します。ほかのタブでも結果を確認できます。「試算解除」で元に戻ります。記録ファイルとゲーム設定には影響しません。">Try a different tap offset or Expert mode. Click “Apply” to recalculate the full song and inspect the changes across tabs. “Reset sim.” restores the original. Your file and game settings stay unchanged.</dd></div>
