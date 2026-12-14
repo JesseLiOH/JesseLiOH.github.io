@@ -458,3 +458,31 @@
     gap: .7rem;
   }
 }
+
+.ta-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.5rem;
+  margin-top: 1.6rem;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.ta-jump a:first-child, .ta-sample a, #timing-analyzer .lab-formats a { color: var(--lab-mint); }
+.ta-jump a:last-child { color: var(--lab-lavender); }
+.ta-jump a:hover, .ta-sample a:hover, #timing-analyzer .lab-formats a:hover { text-decoration: underline; }
+.ta-intro { font-size: 1.08rem; margin-top: 1.25rem; max-width: 50ch; }
+.ta-sample svg { width: 100%; display: block; margin-bottom: .75rem; }
+.ta-sample .lab-demo-header { font-size: 1.05rem; }
+.ta-sample figcaption { font-size: .88rem; }
+.ta-level { color: var(--lab-lavender); font: .84rem var(--mono); }
+.ta-guide { border-top: 1px solid var(--lab-border); margin-top: 1.2rem; font-size: .94rem; }
+.ta-guide summary { cursor: pointer; padding: .85rem 0; color: var(--lab-mint); font-weight: 600; }
+.ta-guide ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.ta-guide li + li { margin-top: .7rem; }
+.ta-guide li::marker, #timing-analyzer .lab-features li::marker { color: var(--lab-mint); }
+.ta-guide li, .ta-guide p { color: var(--inner-muted); }
+.ta-guide strong, .ta-guide kbd { color: var(--inner-ink); }
+.ta-guide kbd { white-space: nowrap; }
+#timing-analyzer .lab-action-primary { background: var(--lab-mint); border-color: var(--lab-mint); color: #102721; }
+#timing-analyzer .lab-action-primary:hover { background: #bcf3e7; }
+#timing-analyzer .lab-formats + .lab-formats { margin-top: .45rem; }
