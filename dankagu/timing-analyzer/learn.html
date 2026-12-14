@@ -103,6 +103,7 @@
         <figure data-shot="overview" hidden>
           <figcaption><span data-zh="为什么 3 个 Miss 在图上只有两处标记？点开「Miss 3」就能看到，87.273 秒时 K 轨的长押提前松手，89.994 秒时 S 和 L 两轨同时漏按。" data-ja="Miss は3件なのに、グラフの印はなぜ2か所？「Miss 3」を開くと、87.273秒で K の長押しを早く離し、89.994秒で S と L を同時に押し逃したことが分かります。">Why do three misses appear at just two times? Open “Miss 3”. The K hold ended early at 87.273 s, then S and L were both missed at 89.994 s.</span></figcaption>
         </figure>
+        <p data-zh="「Miss 3」按判定次数统计，「采样断连（全轨）4」统计全轨连击数下降的次数。Bad 会断连，但不计入 Miss。K 轨过早松手已计入这 3 个 Miss，而 S、L 同时漏按虽然算 2 个 Miss，却可能只断一次连击。" data-ja="「Miss 3」は判定の件数、「観測した切断数 4」は全レーン共通のコンボが減った回数です。Bad でもコンボは切れますが、Miss は増えません。K の早離しは3件の Miss に含まれます。S と L の同時押しを両方逃すと、Miss は2件でもコンボが切れるのは1回だけの場合があります。">“Miss 3” counts individual judgements. “Sampled drops 4” counts decreases in the game’s combo across all lanes. A Bad can break a combo without adding a Miss. The early release on K is already one of the three misses. The two missed notes on S and L can break the combo just once.</p>
         <p class="g-tip"><a href="./" data-language data-zh="在交互示例中查看这次演奏 →" data-ja="同じプレイをサンプルレポートで確認する →">Explore this play in the interactive report →</a></p>
         <dl class="g-rows">
           <div><dt data-zh="总览" data-ja="概要">Overview</dt><dd data-zh="从左向右读散点图。点一下锁定某次按下，拖选一段后点「放大选区」。切换密度或 BPM 曲线，看看偏差是否随曲速或密度变化。" data-ja="散布図は左から右へ進みます。点をクリックして固定するか、ドラッグして「範囲を拡大」で詳しく見ます。密度や BPM の変化とずれを見比べましょう。">Read left to right. Click a point to pin it, or drag across a passage and choose “Zoom range”. Compare your timing with note density or BPM when available.</dd></div>
@@ -157,6 +158,10 @@
         <details>
           <summary data-zh="为什么只能看按键，无法分析？" data-ja="入力しか表示されず、分析できないのはなぜ？">Why do I see inputs without a chart?</summary>
           <p data-zh="分析器需要从本机游戏的 DAT 文件重建并核对谱面。确认游戏目录正确、对应曲目已安装，再重新打开记录。若谱面、偏移或输入时间无法验证，部分分析会停用。采集中断导致判定窗不全时，未配对的音符也不会直接算作 Miss。" data-ja="解析には、インストール済みのゲームの DAT ファイルから譜面を復元して照合する必要があります。ゲームフォルダーと楽曲のインストール状況を確認し、記録を開き直してください。譜面、調整値、入力時刻を確認できない場合は一部の分析が使えません。記録が途中で切れた判定範囲では、対応する打鍵がなくても Miss と断定しません。">The analyzer rebuilds and verifies the chart from your local game DAT files. Check the game folder and confirm the song is installed, then reopen the recording. Unverified chart data, offsets or input times can limit analysis. An unmatched note with a truncated judgement window stays unconfirmed.</p>
+        </details>
+        <details>
+          <summary data-zh="为什么 Miss 数和断连次数不一样？" data-ja="Miss の数とコンボが切れた回数が違うのはなぜ？">Why can the Miss count differ from the number of combo breaks?</summary>
+          <p data-zh="Bad 和 Miss 都会断连。已成功起手的长押，如果比调整后的尾判时间早超过 100 ms 松手，分析器会计 1 个长押尾 Miss。稍早松手仍可能是 Perfect。连续失误之间如果没有重新累积连击，桌面版会把它们合为 1 次推算断连。" data-ja="Bad でも Miss でもコンボは切れます。長押しの始点を取った後、補正後の終点より 100 ms を超えて早く離すと、終点の Miss として1件数えます。少し早く離しても Perfect になることがあります。次にコンボが増えるまでに失敗が続くと、デスクトップ版は推定コンボ切れを1回にまとめます。">Bad and Miss can both break a combo. The analyzer counts an active hold released more than 100 ms before its adjusted end as one Miss. Releasing a little early can still earn Perfect. If several mistakes occur before the combo builds up again, the desktop app groups them into one estimated break.</p>
         </details>
         <details>
           <summary data-zh="为什么断连次数和游戏结算不同？" data-ja="コンボ切れの回数がゲームの結果と違うのはなぜ？">Why do combo breaks differ from the game?</summary>
