@@ -1,4 +1,5 @@
 import { LANES } from './engine.js';
+import { t as tr } from './language.js';
 
 const chartInk = '#cfadff', inputInk = '#8adbc7', missInk = '#ff8079';
 const grades = ['Perfect', 'Brilliant', 'Great', 'Bad'];
@@ -55,40 +56,48 @@ function inputLayer(data, report, threshold) {
 }
 
 export function createTimeline(container, data, report, onSelect) {
+  const previousEvent = tr('Previous event', '上一个事件', '前のイベント');
+  const nextEvent = tr('Next event', '下一个事件', '次のイベント');
+  const previousBreak = tr('Previous recorded break', '上一处断连记录', '前のコンボ切れ');
+  const followingBreak = tr('Next recorded break', '下一处断连记录', '次のコンボ切れ');
   container.classList.add('timeline');
   container.innerHTML = `
     <div class="tl-layers">
-      <label><input type="checkbox" name="chart" checked>Chart</label>
-      <label><input type="checkbox" name="input" checked>Input</label>
-      <label><input type="checkbox" name="windows">Windows</label>
-      <label><input type="checkbox" name="chords">Chords</label>
+      <label><input type="checkbox" name="chart" checked>${tr('Chart', '谱面', '譜面')}</label>
+      <label><input type="checkbox" name="input" checked>${tr('Input', '按键', '入力')}</label>
+      <label><input type="checkbox" name="windows">${tr('Windows', '判定窗', '判定範囲')}</label>
+      <label><input type="checkbox" name="chords">${tr('Chords', '同押线', '同時押し')}</label>
     </div>
     <div class="tl-grades" hidden>
       ${grades.map((g, i) => `<span style="--band:${bands[i]}">${g}</span>`).join('')}
     </div>
-    <div class="tl-scroll" role="region" aria-label="Play timeline. Scroll up for later notes." tabindex="0">
-      <canvas role="img" aria-label="Six lanes, with time increasing upwards in seconds. Use the previous and next event buttons to inspect each note."></canvas>
+    <div class="tl-scroll" role="region" aria-label="${tr('Play timeline. Scroll up for later notes.', '演奏时间轴。向上滚动查看后续音符。', 'プレイのタイムライン。上にスクロールすると先のノーツを表示します。')}" tabindex="0">
+      <canvas role="img" aria-label="${tr('Six lanes, with time increasing upwards in seconds. Use the previous and next event buttons to inspect each note.',
+        '六轨时间轴，时间从下往上递增，单位为秒。用上一个事件和下一个事件按钮逐个查看音符。',
+        '6 レーンの譜面です。時間は下から上に進み、単位は秒です。前後のイベントに移動するボタンで各ノーツを確認できます。')}"></canvas>
       <div class="tl-spacer"></div>
     </div>
     <div class="tl-nav">
-      <button type="button" aria-label="Previous event" title="Previous event">‹</button>
+      <button type="button" aria-label="${previousEvent}" title="${previousEvent}">‹</button>
       <div role="status"><strong></strong><span></span></div>
-      <button type="button" aria-label="Next event" title="Next event">›</button>
+      <button type="button" aria-label="${nextEvent}" title="${nextEvent}">›</button>
     </div>
-    <label class="tl-zoom">Zoom <input type="range" min="200" max="5000" value="200" step="10"><span></span></label>
+    <label class="tl-zoom">${tr('Zoom', '缩放', '表示倍率')} <input type="range" min="200" max="5000" value="200" step="10"><span></span></label>
     <details>
-      <summary>Jump to time &amp; tap display</summary>
+      <summary>${tr('Jump to time &amp; tap display', '时间跳转与短按显示', '時刻の指定と短押しの表示')}</summary>
       <form>
-        <label>Jump to <input type="number" name="jump" step="any" required> s</label>
-        <button type="submit">Go</button>
+        <label>${tr('Jump to', '跳至', '移動先')} <input type="number" name="jump" step="any" required> ${tr('s', '秒', '秒')}</label>
+        <button type="submit">${tr('Go', '跳转', '移動')}</button>
       </form>
       <div class="tl-breaks" ${data.breaks?.length ? '' : 'hidden'}>
-        <span>Recorded combo breaks</span>
-        <button type="button" title="Previous recorded break" aria-label="Previous recorded break">‹</button>
-        <button type="button" title="Next recorded break" aria-label="Next recorded break">›</button>
+        <span>${tr('Recorded combo breaks', '断连记录', 'コンボ切れの記録')}</span>
+        <button type="button" title="${previousBreak}" aria-label="${previousBreak}">‹</button>
+        <button type="button" title="${followingBreak}" aria-label="${followingBreak}">›</button>
       </div>
-      <label>Show taps up to <input type="number" name="threshold" value="160" min="0" max="1000" step="any"> ms as marks</label>
-      <p>Matched holds always show their duration. The chart outline marks the adjusted head. Hold bodies follow the original chart.</p>
+      <label>${tr('Show taps up to', '按键时长不超过', '押下時間が')} <input type="number" name="threshold" value="160" min="0" max="1000" step="any"> ${tr('ms as marks', 'ms 时只标记按下时刻', 'ms 以下なら押した時刻だけを表示')}</label>
+      <p>${tr('Matched holds always show their duration. The chart outline marks the adjusted head. Hold bodies follow the original chart.',
+        '与长押配对的按键始终显示完整时长。空心框标记应用偏移后的音符起点，长押主体仍按原谱显示。',
+        '長押しに対応する入力は常に押していた区間を表示します。枠は補正後の始点を示し、長押しの本体は元の譜面どおりに表示します。')}</p>
     </details>`;
 
   const get = selector => container.querySelector(selector);
@@ -178,7 +187,7 @@ export function createTimeline(container, data, report, onSelect) {
     }
     ctx.font = '11px monospace';
     ctx.fillStyle = '#b6afbd';
-    ctx.fillText('↑ s', left / 2, header / 2);
+    ctx.fillText(tr('↑ s', '↑ 秒', '↑ 秒'), left / 2, header / 2);
     line(0, header, width, header, '#39343e');
     ctx.save();
     ctx.beginPath();
@@ -263,16 +272,20 @@ export function createTimeline(container, data, report, onSelect) {
     const e = selected;
     const first = get('.tl-nav strong'), second = get('.tl-nav span');
     if (!e) {
-      first.textContent = 'Select a note';
-      second.textContent = 'Scroll up for later notes';
+      first.textContent = tr('Select a note', '选择一个音符', 'ノーツを選択');
+      second.textContent = tr('Scroll up for later notes', '向上滚动查看后续音符', '上にスクロールして先のノーツを表示');
       return;
     }
-    const name = {empty: 'Empty press', repeats: 'Repeat', tails: 'Release', partial: 'Partial'}[e.category]
-      || (e.kind === 'LONG' ? 'Hold start' : 'Tap');
+    const name = {
+      empty: tr('Empty press', '空按', '空打ち'),
+      repeats: tr('Repeat', '重复按下', '重複入力'),
+      tails: tr('Release', '长押尾', '長押し終点'),
+      partial: tr('Partial', '判定窗不完整', '判定範囲の一部のみ')
+    }[e.category] || (e.kind === 'LONG' ? tr('Hold start', '长押头', '長押し始点') : tr('Tap', '单押', '単押し'));
     first.textContent = [e.lane, name, e.grade].filter(Boolean).join(' · ');
     const error = e.category === 'tails' && e.release != null ? e.release - e.target : e.delta;
     const delta = error == null ? '' : ` · ${error > 0 ? '+' : ''}${error.toFixed(1)} ms`;
-    second.textContent = `${(e.position / 1000).toFixed(3)} s${delta}`;
+    second.textContent = `${(e.position / 1000).toFixed(3)} ${tr('s', '秒', '秒')}${delta}`;
   }
 
   function focus(entry) {
