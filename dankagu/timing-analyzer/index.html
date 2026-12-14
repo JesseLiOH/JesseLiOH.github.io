@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Inspect a 6K Lunatic play of Yurikago no Uta. Follow each lane, check chord and hold timing, and simulate a different offset.">
+  <title>揺籃の唄 · Timing Analyzer sample · FrSCN</title>
+  <link rel="stylesheet" href="../../assets/home.css?v=site-nav-2">
+  <link rel="stylesheet" href="../../assets/footer.css">
+  <link rel="stylesheet" href="./report.css">
+  <script type="module" src="./report.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-shell header-inner">
+      <a class="wordmark" href="../../index.html" aria-label="FrSCN home">FrSCN<span>.</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#projects" aria-current="location">Projects</a>
+        <a href="../../lyrics/index.html">Lyrics</a>
+        <a href="../../index.html#travel">Travel</a>
+        <a href="../../about/index.html">About</a>
+      </nav>
+      <select class="locale" aria-label="Site language">
+        <option value="en" lang="en" selected>English</option>
+        <option value="zh-Hans" lang="zh-Hans" disabled>简体中文 (Planned)</option>
+        <option value="ja" lang="ja" disabled>日本語 (Planned)</option>
+        <option value="fr" lang="fr" disabled>Français (Planned)</option>
+      </select>
+    </div>
+  </header>
+  <main id="main" class="ta">
+    <div class="ta-crumb"><a href="../#timing-analyzer">← DankaguPL Lab</a><span>Timing Analyzer</span><span>Sample report</span></div>
+    <header class="song">
+      <div>
+        <h1 lang="ja">揺籃の唄</h1>
+        <p>Yurikago no Uta <span>·</span> #0284 <span>·</span> 6K Lunatic 21 <span>·</span> 190 BPM</p>
+      </div>
+      <a class="download" href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/download/timing-v0.10.3/DankaguPL_Timing_Analyzer_v0.10.3_Windows_x64.exe">↓ Download EXE <span>Windows x64</span></a>
+    </header>
+    <p id="loading" role="status">Opening the sample… Enable JavaScript to explore this play.</p>
+    <div id="report" hidden>
+      <div class="judgements" aria-label="Estimated judgements" id="grades"></div>
+      <div class="state-line">
+        <span id="status"></span><button id="restore" class="minor" hidden>Restore original</button>
+        <span id="adjustment"></span>
+        <a href="#reading">How to read this report ↓</a>
+      </div>
+      <div class="work">
+        <section aria-label="Analysis" id="analysis">
+          <nav aria-label="Report views" id="views"></nav>
+          <div class="filters">
+            <label>Lane <select id="lane"><option value="">All lanes</option></select></label>
+            <form id="period" aria-label="Time range in seconds">
+              <label>From <input id="from" type="number" min="0" step="any" required aria-label="From (seconds)"></label>
+              <label>to <input id="to" type="number" min="0" step="any" required aria-label="To (seconds)"> s</label>
+              <button class="minor">Apply</button>
+            </form>
+            <button class="minor" id="whole">Full song</button>
+            <a href="#timeline" class="mobile">Timeline ↓</a>
+          </div>
+          <div class="stats" id="stats"></div>
+          <div id="panel"></div>
+          <div id="inspect" aria-live="polite"></div>
+        </section>
+        <section id="timeline" aria-labelledby="timeline-title">
+          <div class="timeline-title"><h2 id="timeline-title">Play timeline</h2><a href="#analysis" class="mobile">Analysis ↑</a><span>Later ↑</span></div>
+          <div id="roll"></div>
+        </section>
+      </div>
+    </div>
+    <section id="reading" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">Reading the sample</h2>
+      <p>This is one recorded play. Your browser displays the sample and runs simulations locally. To record or review your own play, use <a href="../#timing-analyzer">Timing Analyzer for Windows</a>.</p>
+      <div class="notes">
+        <div><h3>Start at 87.273 s</h3><p>On K, a Perfect hold start is followed by a release about 510 ms early. The next K press comes 85 ms later, while the hold is still on the chart. It cannot restart that hold. Select <strong>Miss</strong> to compare this with the two missed taps at 89.994 s.</p></div>
+        <div><h3>Compare a passage</h3><p>Drag across the overview in either direction, or enter a time range. Timing errors measure presses against adjusted note starts. Negative values are early. The grade totals include active hold ends. Timing averages use matched starts only.</p></div>
+        <div><h3>Try another setting</h3><p>Simulation recalculates the whole play from the same inputs. Apply a tap adjustment or Expert mode, then switch views to inspect the changes. Recorded combo drops stay fixed. Estimated judgements can differ from the game.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <nav class="site-footer-links" aria-label="Footer">
+      <a class="footer-brand" href="../../index.html" aria-label="FrSCN home">FrSCN<span aria-hidden="true">.</span></a>
+      <a href="https://forms.gle/6vsonCgi7jmncady7">Submit feedback</a>
+      <a href="https://github.com/JesseLiOH">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</body>
+</html>
