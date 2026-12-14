@@ -1,8 +1,9 @@
 import { analyze, LANES, median, sweep } from './engine.js';
+import { t } from './language.js';
 
 const num = n => n == null ? '—' : n.toFixed(2);
 const signed = n => n == null ? '—' : (n > 0 ? '+' : '') + num(n);
-const stamp = t => +(t / 1000).toFixed(3) + ' s';
+const stamp = ms => +(ms / 1000).toFixed(3) + t(' s', ' 秒', ' 秒');
 const count = (rows,grade) => rows.filter(r => r.grade === grade).length;
 const rate = rows => rows.length ? (100 * count(rows,'Perfect') / rows.length).toFixed(1) + '%' : '—';
 const p95 = v => [...v].sort((a,b) => a-b)[Math.ceil(v.length*.95)-1];
@@ -17,7 +18,7 @@ function stats(rows) {
   return {hits, misses, values, sd, centre:median(values), early, late};
 }
 function table(titles, rows) {
-  if (!rows.length) return '<p class="ad-note">No events match this selection.</p>';
+  if (!rows.length) return `<p class="ad-note">${t('No events match this selection.', '当前筛选条件下没有事件。', 'この条件に一致するイベントはありません。')}</p>`;
   return `<div class="ad-table"><table><thead><tr>${titles.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(row => `<tr>${row.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -73,7 +74,10 @@ function profile(values) {
   const bins=Array(40).fill(0);
   for (const v of values) bins[Math.max(0,Math.min(39,20+Math.floor(v/5)))]++;
   const peak=Math.max(...bins);
-  return `<svg class="ad-profile" viewBox="0 0 204 34" role="img" aria-label="Q1 ${signed(q1)}, median ${signed(q(.5))}, Q3 ${signed(q3)} milliseconds">
+  return `<svg class="ad-profile" viewBox="0 0 204 34" role="img" aria-label="${t(
+    `Q1 ${signed(q1)}, median ${signed(q(.5))}, Q3 ${signed(q3)} milliseconds`,
+    `第一四分位数 ${signed(q1)}、中位数 ${signed(q(.5))}、第三四分位数 ${signed(q3)}，单位为毫秒`,
+    `第1四分位数 ${signed(q1)}、中央値 ${signed(q(.5))}、第3四分位数 ${signed(q3)}。単位はミリ秒です`)}">
     ${bins.map((n,i) => n ? `<rect x="${2+i*5}" y="${18-17*n/peak}" width="4" height="${17*n/peak}" fill="${i<20?'#8adbc7':'#cfadff'}"/>` : '').join('')}
     <path d="M102 0V34" stroke="#736d7a"/>
     <path d="M${102+low} 27h${high-low}" stroke="#b6afbd"/>
@@ -96,9 +100,9 @@ function intervals(report, heads, bucket) {
     g.rows.push(row);
     if (row.delta!=null && prior.delta!=null) g.errors.push(row.delta-prior.delta);
   }
-  return table(['Chart gap (ms)','Hits','Perfect','Miss','Pairs','Gap error (ms)'],groups.map(({label,rows,errors})=>{
+  return table([t('Chart gap (ms)', '谱面间隔 (ms)', '譜面上の間隔 (ms)'),t('Hits', '已配对', '対応あり'),'Perfect','Miss',t('Pairs', '连续命中对', '連続ヒット数'),t('Gap error (ms)', '间隔偏差中位数 (ms)', '間隔のずれの中央値 (ms)')],groups.map(({label,rows,errors})=>{
     const {hits,misses}=stats(rows);
-    const key = 'Chart gap '+label.replace('&lt;','<')+' ms';
+    const key = t('Chart gap ', '谱面间隔 ', '譜面上の間隔 ')+label.replace('&lt;','<')+' ms';
     return [label,bucket(hits,key),rate(rows),bucket(misses,key+' · Miss',misses.length,'ad-miss'),errors.length,signed(median(errors))];
   }));
 }
@@ -114,14 +118,18 @@ function lanes({root,report,heads,lo,hi,bind,bucket,onBucket,onRange}) {
   const rows = [...LANES].map(lane => {
     const laneHeads = heads.filter(r=>r.lane===lane);
     const {hits,misses,centre,sd,values}=stats(laneHeads);
-    profiles.push([bucket(laneHeads,'Lane '+lane,lane), hits.length,
-      bucket(misses,'Lane '+lane+' · Miss',misses.length,'ad-miss'), rate(laneHeads), signed(centre), num(sd), profile(values)]);
+    const laneName=t('Lane '+lane, lane+' 轨', lane+' レーン');
+    profiles.push([bucket(laneHeads,laneName,lane), hits.length,
+      bucket(misses,laneName+' · Miss',misses.length,'ad-miss'), rate(laneHeads), signed(centre), num(sd), profile(values)]);
     const tiles = edges.slice(1).map((end,i) => {
       const start=edges[i];
       const entries=laneHeads.filter(r => r.target>=start && (r.target<end || end===hi && r.target===hi));
       const ms=stats(entries), n=ms.misses.length;
       const label = lane+' · '+stamp(start)+' – '+stamp(end);
-      const detail = label+' · '+entries.length+' heads · '+signed(ms.centre)+' ms · '+rate(entries)+' Perfect · '+n+' Miss';
+      const detail = label+' · '+t(
+        `${entries.length} heads · ${signed(ms.centre)} ms · ${rate(entries)} Perfect · ${n} Miss`,
+        `${entries.length} 个音符头 · 中位数 ${signed(ms.centre)} ms · Perfect 率 ${rate(entries)} · Miss ${n} 次`,
+        `始点 ${entries.length} 個 · 中央値 ${signed(ms.centre)} ms · Perfect 率 ${rate(entries)} · Miss ${n} 回`);
       cells.push({detail,n,centre:ms.centre,p:entries.length ? count(entries,'Perfect')/entries.length : null});
       const action=bind(e=>e.shiftKey ? onRange([start,end]) : onBucket(entries,label));
       return `<button type="button" ${entries.length ? action:'disabled'} class="ad-cell${n?' ad-corner':''}" aria-label="${detail}"></button>`;
@@ -130,22 +138,28 @@ function lanes({root,report,heads,lo,hi,bind,bucket,onBucket,onRange}) {
   });
   const sizes=edges.slice(1).map((t,i)=>(t-edges[i])/span+'fr').join(' ');
   root.innerHTML=`
-    <div class="ad-line"><strong>Timing by lane</strong><select aria-label="Heatmap measure">
-      <option value="median">Median error</option><option value="perfect">Perfect rate</option><option value="miss">Miss count</option></select></div>
+    <div class="ad-line"><strong>${t('Timing by lane', '分轨打键时机', 'レーン別の打鍵タイミング')}</strong><select aria-label="${t('Heatmap measure', '热图指标', 'ヒートマップの指標')}">
+      <option value="median">${t('Median error', '偏差中位数', 'ずれの中央値')}</option><option value="perfect">${t('Perfect rate', 'Perfect 率', 'Perfect 率')}</option><option value="miss">${t('Miss count', 'Miss 次数', 'Miss 数')}</option></select></div>
     <div class="ad-map" style="grid-template-columns:1.3rem ${sizes}">${rows.join('')}</div>
     <div class="ad-scale">${[0,.25,.5,.75,1].map(p=>`<span>${stamp(lo+(hi-lo)*p)}</span>`).join('')}</div>
     <p class="ad-note ad-key"></p>
     <p class="ad-note ad-status"></p>
-    <h3>Head timing across all lanes</h3>
-    ${table(['Lane','Hits','Miss','Perfect','Median','SD','−100 to +100 ms'],profiles)}
-    <p class="ad-note">Each bar covers 5 ms. The box spans the middle half of hits. Red dots are outliers beyond 1.5 times the interquartile range.</p>
-    <h3>Successive notes in the same lane</h3>
+    <h3>${t('Head timing across all lanes', '各轨音符头的打键偏差', '各レーンの始点のずれ')}</h3>
+    ${table([t('Lane', '轨道', 'レーン'),t('Hits', '已配对', '対応あり'),'Miss','Perfect',t('Median', '中位数', '中央値'),t('SD', '标准差', '標準偏差'),t('−100 to +100 ms', '−100 至 +100 ms', '−100 ～ +100 ms')],profiles)}
+    <p class="ad-note">${t('Each bar covers 5 ms. The box spans the middle half of hits. Red dots are outliers beyond 1.5 times the interquartile range.', '每根柱子对应 5 ms。箱体覆盖中间 50% 的打键偏差。红点表示落在箱体外、与最近箱边相距超过 1.5 倍四分位距的离群值。', '棒は 5 ms 刻みで、箱は打鍵のずれの中央 50% を示します。第1四分位数より下、または第3四分位数より上に四分位範囲の 1.5 倍を超えて離れた値を赤い点で示します。')}</p>
+    <h3>${t('Successive notes in the same lane', '同轨相邻音符', '同一レーンの連続ノーツ')}</h3>
     ${intervals(report,heads,bucket)}
-    <p class="ad-note">The second note determines the time range. A negative median gap error means two presses landed closer together than their chart targets.</p>`;
+    <p class="ad-note">${t('The second note determines the time range. A negative median gap error means two presses landed closer together than their chart targets.', '按后一颗音符的目标时刻筛选。间隔偏差为负时，两次按键比谱面要求的更密。', '後のノーツの目標時刻で絞り込みます。間隔のずれが負なら、実際の打鍵間隔が譜面より短いことを示します。')}</p>`;
   const select=root.querySelector('select'), status=root.querySelector('.ad-status');
   const bound=report.expert ? 16.67 : 33.34;
-  const legend={median:`Mint is early, lavender is late. Colour peaks at ±${bound} ms.`,perfect:'Brighter mint means more Perfect hits per head, including misses in the denominator.',miss:'Brighter red means more missed heads.'};
-  const clear=()=>{ status.textContent='Select a cell to see events. Shift-click to zoom in on that section.'; };
+  const legend={
+    median:t(`Mint is early, lavender is late. Colour peaks at ±${bound} ms.`,
+      `薄荷绿表示偏早，淡紫色表示偏晚。偏差达到 ±${bound} ms 时颜色最亮。`,
+      `ミント色は早め、薄紫色は遅めの打鍵です。±${bound} ms で最も明るくなります。`),
+    perfect:t('Brighter mint means more Perfect hits per head, including misses in the denominator.', '薄荷绿越亮，Perfect 率越高。漏按也计入分母。', 'ミント色が明るいほど Perfect 率が高くなります。押し漏れも分母に含みます。'),
+    miss:t('Brighter red means more missed heads.', '红色越亮，漏按的音符头越多。', '赤が明るいほど始点の押し漏れが多くなります。')
+  };
+  const clear=()=>{ status.textContent=t('Select a cell to see events. Shift-click to zoom in on that section.', '点击色块查看事件，按住 Shift 点击可放大该时段。', 'セルをクリックするとイベントを表示し、Shift を押しながらクリックするとその区間を拡大します。'); };
   clear();
   const tiles=root.querySelectorAll('.ad-cell');
   tiles.forEach((el,i)=>{
@@ -153,7 +167,7 @@ function lanes({root,report,heads,lo,hi,bind,bucket,onBucket,onRange}) {
     el.onpointerleave=el.onblur=clear;
   });
   select.onchange=()=>{
-    root.querySelector('.ad-key').textContent=legend[select.value]+' Red corners mark misses.';
+    root.querySelector('.ad-key').textContent=legend[select.value]+t(' Red corners mark misses.', '红色角标表示有漏按。', '赤い角印は押し漏れを示します。');
     tiles.forEach((el,i)=>{
       const {p,centre,n}=cells[i];
       let colour='#17151c';
@@ -173,10 +187,16 @@ function lanes({root,report,heads,lo,hi,bind,bucket,onBucket,onRange}) {
 }
 
 function patterns({root,data,heads,accepts,bucket}) {
-  const names = {single:'Single onset', chord2:'2-key chord', chord3:'3-key chord', chord4:'4-key chord',
-    chord5:'5-key chord', chord6:'6-key chord', jack:'Jack', trill:'Trill', stairs_right:'Stairs →', stairs_left:'Stairs ←',
-    chordjack:'Chordjack', stream:'Dense stream', hold:'Hold head', hold_tap:'Tap during hold', switch:'Hold switch',
-    before_bpm:'Before BPM change', after_bpm:'After BPM change'};
+  const names = {
+    single:t('Single onset','独立起点','単独の始点'),
+    ...Object.fromEntries([2,3,4,5,6].map(n => ['chord'+n,t(n+'-key chord',n+' 键同押',n+' 個同時押し')])),
+    jack:t('Jack','同轨纵连','縦連'), trill:t('Trill','交互','トリル'),
+    stairs_right:t('Stairs →','右向楼梯 →','右向き階段 →'), stairs_left:t('Stairs ←','左向楼梯 ←','左向き階段 ←'),
+    chordjack:t('Chordjack','同押纵连','同時押し縦連'), stream:t('Dense stream','密集段','高密度区間'),
+    hold:t('Hold head','长押起点','長押しの始点'), hold_tap:t('Tap during hold','长押中单押','長押し中の単押し'),
+    switch:t('Hold switch','长押交接','長押しの持ち替え'),
+    before_bpm:t('Before BPM change','变速前','BPM 変化前'), after_bpm:t('After BPM change','变速后','BPM 変化後')
+  };
   const rows=[];
   for(const [key,title] of Object.entries(names)) {
     const ids = new Set(data.patterns[key]);
@@ -189,13 +209,13 @@ function patterns({root,data,heads,accepts,bucket}) {
       bucket(misses,title+' · Miss',misses.length,'ad-miss'), signed(centre),num(sd),
       num(p95(values.map(Math.abs))), early+' / '+late, grades]);
   }
-  root.innerHTML=`<strong>Patterns β</strong>
-    <p class="ad-note">Select a pattern for matched presses or its Miss count for missing heads. A note can belong to several patterns.</p>
-    ${table(['Pattern','Heads','Perfect','Miss','Median','SD','|Δ| P95','Early / Late','P / Br / G / Bad'],rows)}
-    <p class="ad-note">Timing is in milliseconds. The Perfect rate includes missed heads. Hold ends and partial windows are excluded.</p>
-    <details><summary>How the sample was classified</summary>
-      <p class="ad-note">Notes that start at the same time form a chord. A trill is a sequence of four notes alternating between two lanes (ABAB). Stairs move through three adjacent lanes in one direction. Each step in a trill or staircase is at most 200 ms apart.</p>
-      <p class="ad-note">A tap during a hold starts while another lane has a charted hold. A hold switch starts within 100 ms of another lane’s hold ending. All tags come from the full chart and stay the same during simulation.</p>
+  root.innerHTML=`<strong>${t('Patterns β', '谱型 β', '譜面パターン β')}</strong>
+    <p class="ad-note">${t('Select a pattern for matched presses or its Miss count for missing heads. A note can belong to several patterns.', '点击谱型名称查看已配对的按键，点击 Miss 次数查看漏按。同一音符可以属于多个谱型。', 'パターン名を選ぶと対応する打鍵、Miss 数を選ぶと押し漏れを確認できます。1 個のノーツが複数のパターンに含まれることがあります。')}</p>
+    ${table([t('Pattern', '谱型', 'パターン'),t('Heads', '音符头', '始点数'),'Perfect','Miss',t('Median', '中位数', '中央値'),t('SD', '标准差', '標準偏差'),'|Δ| P95',t('Early / Late', '偏早 / 偏晚', '早い / 遅い'),'P / Br / G / Bad'],rows)}
+    <p class="ad-note">${t('Timing is in milliseconds. The Perfect rate includes missed heads. Hold ends and partial windows are excluded.', '时间单位为毫秒。Perfect 率的分母包含漏按。长押尾和判定窗口不完整的音符不计入统计。', '時間の単位はミリ秒です。Perfect 率の分母には押し漏れも含めます。長押しの終点と判定範囲を最後まで確認できなかったノーツは除きます。')}</p>
+    <details><summary>${t('How the sample was classified', '示例谱面如何分类', 'サンプル譜面の分類方法')}</summary>
+      <p class="ad-note">${t('Notes that start at the same time form a chord. A trill is a sequence of four notes alternating between two lanes (ABAB). Stairs move through three adjacent lanes in one direction. Each step in a trill or staircase is at most 200 ms apart.', '起点相同的音符组成同押。交互指两条轨道上的四个音符按 ABAB 顺序出现。楼梯指沿同一方向依次经过三条相邻轨道。交互和楼梯中相邻音符的间隔均不超过 200 ms。', '同じ時刻に始まるノーツを同時押しとします。トリルは 2 レーンに交互に並ぶ 4 個のノーツ（ABAB）、階段は隣り合う 3 レーンを一方向に移動する配置です。いずれも隣り合うノーツの間隔は 200 ms 以内です。')}</p>
+      <p class="ad-note">${t('A tap during a hold starts while another lane has a charted hold. A hold switch starts within 100 ms of another lane’s hold ending. All tags come from the full chart and stay the same during simulation.', '长押中单押指在另一轨的长押期间出现的单押。长押交接指在另一轨长押结束前后 100 ms 内开始的新长押。所有标签均由完整谱面确定，试算时保持不变。', '長押し中の単押しは、他のレーンの長押し区間にある単押しです。持ち替えは、他のレーンの長押しが終わる前後 100 ms 以内に次の長押しが始まる配置です。分類は譜面全体から決まり、試算中も変わりません。')}</p>
     </details>`;
 }
 
@@ -203,7 +223,7 @@ function patterns({root,data,heads,accepts,bucket}) {
 // and release errors use game time. These views share only a plotting frame.
 function scatter(box, points, [x0,x1], [y0,y1], xLabel, yLabel, onSelect, mark=null) {
   if (!points.length) {
-    box.innerHTML='<p class="ad-note">No measured inputs to plot here.</p>';
+    box.innerHTML=`<p class="ad-note">${t('No measured inputs to plot here.', '当前范围内没有可绘制的实测输入。', 'この範囲にはグラフに表示できる入力データがありません。')}</p>`;
     return;
   }
   const x=t=>(t-x0)*100/(x1-x0), y=v=>100-(v-y0)*100/(y1-y0);
@@ -219,7 +239,7 @@ function scatter(box, points, [x0,x1], [y0,y1], xLabel, yLabel, onSelect, mark=n
   const show=i=>{
     graph.querySelector('.is-current')?.classList.remove('is-current');
     if(i>=0) dots[i].classList.add('is-current');
-    status.textContent=i>=0 ? points[i].label : 'Select a point to locate it on the play timeline.';
+    status.textContent=i>=0 ? points[i].label : t('Select a point to locate it on the play timeline.', '点击散点可在演奏时间轴上定位。', '点を選ぶと演奏タイムライン上の該当箇所に移動します。');
   };
   let pinned=-1;
   const pick=e=>{
@@ -243,17 +263,18 @@ function scatter(box, points, [x0,x1], [y0,y1], xLabel, yLabel, onSelect, mark=n
 function chords({root,report,within,accepts,heads,onSelect,button,links,bucket,checkpoint}) {
   const groups=report.chords.filter(c=>within(c.target) && c.entries.some(accepts));
   const sizes=[...new Set(groups.map(c=>c.entries.length))].sort();
+  const chordSize=n=>t(n+' keys',n+' 键',n+' 個同時押し');
   const colours=['','','#8adbc7','#cfadff','#ffd479','#90c5ff','#ff8079'];
-  root.innerHTML=`<div class="ad-line"><strong>Chord synchronisation</strong>
-    <select aria-label="Chord size"><option value="0">All sizes</option>
-      ${sizes.map(n=>`<option value="${n}">${n} keys · ${groups.filter(c=>c.entries.length===n).length}</option>`).join('')}
+  root.innerHTML=`<div class="ad-line"><strong>${t('Chord synchronisation', '同押同步性', '同時押しの精度')}</strong>
+    <select aria-label="${t('Chord size', '同押键数', '同時押しの数')}"><option value="0">${t('All sizes', '全部键数', 'すべての同時押し')}</option>
+      ${sizes.map(n=>`<option value="${n}">${chordSize(n)} · ${groups.filter(c=>c.entries.length===n).length}</option>`).join('')}
     </select></div><div class="ad-chords"></div>
-    <h3>Left and right sides</h3>
-    ${table(['Side','Hits','Median (ms)','SD (ms)','Early','Late','Miss'],['SDF','JKL'].map(side=>{
+    <h3>${t('Left and right sides', '左右分侧统计', '左右別の集計')}</h3>
+    ${table([t('Side', '分侧', '左右'),t('Hits', '已配对', '対応あり'),t('Median (ms)', '中位数 (ms)', '中央値 (ms)'),t('SD (ms)', '标准差 (ms)', '標準偏差 (ms)'),t('Early', '偏早', '早い'),t('Late', '偏晚', '遅い'),'Miss'],['SDF','JKL'].map(side=>{
       const {hits,centre,sd,early,late,misses}=stats(heads.filter(r=>side.includes(r.lane)));
-      return [side,bucket(hits,side+' hits'),signed(centre),num(sd),early,late,bucket(misses,side+' missed',misses.length,'ad-miss')];
+      return [side,bucket(hits,side+t(' hits', ' 已配对', ' 対応あり')),signed(centre),num(sd),early,late,bucket(misses,side+t(' missed', ' 漏按', ' 押し漏れ'),misses.length,'ad-miss')];
     }))}
-    <p class="ad-note">Side totals include all heads in the time range, regardless of the lane or chord size filter.</p>`;
+    <p class="ad-note">${t('Side totals include all heads in the time range, regardless of the lane or chord size filter.', '左右分侧统计包含选区内的全部音符头，不受轨道或同押键数筛选影响。', '左右別の集計には、レーンや同時押しの数による絞り込みにかかわらず、選択区間内のすべての始点を含めます。')}</p>`;
   const select=root.querySelector('select'), panel=root.querySelector('.ad-chords');
   const clearLinks=checkpoint();
   select.onchange=()=>{
@@ -266,25 +287,25 @@ function chords({root,report,within,accepts,heads,onSelect,button,links,bucket,c
     const points=measured.map(c=>({
       x:c.centre,y:c.spread,colour:colours[c.entries.length],entry:c.entries.find(accepts),
       label:stamp(c.target)+' · '+c.entries.map(r=>r.lane+' '+signed(r.delta)).join(' / ')+
-        ' ms · Span '+num(c.spread)+' ms · R − L '+signed(c.side)+' ms'
+        t(' ms · Span ', ' ms · 首尾时差 ', ' ms · 打鍵の幅 ')+num(c.spread)+t(' ms · R − L ', ' ms · 右 − 左 ', ' ms · 右 − 左 ')+signed(c.side)+' ms'
     }));
     panel.innerHTML=metrics([
-      ['Complete / total',complete.length+' / '+shown.length],['Median span (ms)',num(median(spreads))],
-      ['P95 span (ms)',num(p95(spreads))],['R − L median (ms)',signed(median(sides))]
-    ])+links([['Complete hits',complete.flatMap(c=>c.entries)],['Missing heads',entries.filter(r=>r.category==='misses')],
-      ['Partial windows',entries.filter(r=>r.category==='partial')]])+`
-      <div class="ad-legend">${sizes.filter(n=>!size||n===size).map(n=>`<span style="color:${colours[n]}">● ${n} keys</span>`).join('')}</div>
+      [t('Complete / total', '完整组 / 总组数', '全押し / 全組'),complete.length+' / '+shown.length],[t('Median span (ms)', '首尾时差中位数 (ms)', '打鍵幅の中央値 (ms)'),num(median(spreads))],
+      [t('P95 span (ms)', '首尾时差 P95 (ms)', '打鍵幅の P95 (ms)'),num(p95(spreads))],[t('R − L median (ms)', '右减左中位数 (ms)', '右 − 左の中央値 (ms)'),signed(median(sides))]
+    ])+links([[t('Complete hits', '完整组按键', '全押しの打鍵'),complete.flatMap(c=>c.entries)],[t('Missing heads', '缺键', '押し漏れ'),entries.filter(r=>r.category==='misses')],
+      [t('Partial windows', '不完整判定窗', '判定範囲の一部のみ記録'),entries.filter(r=>r.category==='partial')]])+`
+      <div class="ad-legend">${sizes.filter(n=>!size||n===size).map(n=>`<span style="color:${colours[n]}">● ${chordSize(n)}</span>`).join('')}</div>
       <div class="ad-plot"></div>
-      <p class="ad-note">A chord keeps all its notes when you select one lane. The centre uses game time. Span measures the time between the first and last input in a complete chord.</p>
-      ${sides.length ? `<p class="ad-note">${sides.length} cross-side chords · Left first ${sides.filter(v=>v>0).length} · Right first ${sides.filter(v=>v<0).length} · Tied ${sides.filter(v=>v===0).length}</p>` : ''}
-      <details><summary>Inspect chords (${shown.length})</summary>
-      ${table(['Target','Lanes','Centre (ms)','Span (ms)','R − L (ms)'],shown.map(c=>[
+      <p class="ad-note">${t('A chord keeps all its notes when you select one lane. The centre uses game time. Span measures the time between the first and last input in a complete chord.', '选中一条轨道时，同押组内的其他音符也会保留。组内偏差中位数以游戏时钟为准。首尾时差指完整同押中最早和最晚按下的时间差。', 'レーンを絞り込んでも同時押しは組全体で集計します。ずれの中央値にはゲーム内時刻を使います。打鍵幅は、全キーを押した組の最初と最後の打鍵の時間差です。')}</p>
+      ${sides.length ? `<p class="ad-note">${t(sides.length+' cross-side chords','跨侧同押 '+sides.length+' 组','左右にまたがる同時押し '+sides.length+' 組')} · ${t('Left first','左侧先按','左が先')} ${sides.filter(v=>v>0).length} · ${t('Right first','右侧先按','右が先')} ${sides.filter(v=>v<0).length} · ${t('Tied','同时','同時')} ${sides.filter(v=>v===0).length}</p>` : ''}
+      <details><summary>${t('Inspect chords', '查看同押明细', '同時押しの詳細')} (${shown.length})</summary>
+      ${table([t('Target', '目标时刻', '目標時刻'),t('Lanes','轨道','レーン'),t('Centre (ms)','偏差中位数 (ms)','ずれの中央値 (ms)'),t('Span (ms)', '首尾时差 (ms)', '打鍵幅 (ms)'),t('R − L (ms)', '右 − 左 (ms)', '右 − 左 (ms)')],shown.map(c=>[
         button(stamp(c.target),()=>onSelect(c.entries.find(accepts)),'ad-link'),
-        bucket(c.entries,'Chord at '+stamp(c.target),c.entries.map(r=>r.lane).join(' ')),
+        bucket(c.entries,t('Chord at ', '同押 · ', '同時押し · ')+stamp(c.target),c.entries.map(r=>r.lane).join(' ')),
         signed(c.centre),num(c.spread),signed(c.side)]))}
       </details>`;
     scatter(panel.querySelector('.ad-plot'),points,[-100,100],[0,Math.max(10,Math.ceil(Math.max(...spreads)/10)*10)],
-      'Median timing error per chord (ms)','Last input minus first input (ms)',onSelect);
+      t('Median timing error per chord (ms)', '组内打键偏差中位数 (ms)', '各組の打鍵のずれの中央値 (ms)'),t('Last input minus first input (ms)', '最晚与最早按下的时间差 (ms)', '最初と最後の打鍵の時間差 (ms)'),onSelect);
   };
   select.onchange();
 }
@@ -297,19 +318,19 @@ function holds({root,report,within,accepts,heads,links,button,onSelect,checkpoin
   const early=measured.filter(h=>h.delta<0), late=measured.filter(h=>h.delta>0);
   const failed=active.filter(h=>h.tail.grade==='Miss'), again=active.filter(h=>h.regrab);
   const gaps=measured.filter(h=>h.gap!=null);
-  const groups=[['All active holds',active],['Early release',early],['Tail Miss',failed],['Overhold',late],['Possible re-press',again]];
-  root.innerHTML=`<div class="ad-line"><strong>Hold heads and releases</strong>
-    <select aria-label="Hold filter">${groups.map(([title,g],i)=>`<option value="${i}">${title} · ${g.length}</option>`).join('')}</select></div>`+
-    metrics([['Head median (ms)',signed(centre)],['Release median (ms)',signed(median(measured.map(h=>h.delta)))],
-      ['Overhold median (ms)',num(median(late.map(h=>h.delta)))],['Median gap (ms)',num(median(gaps.map(h=>h.gap)))]])+
-    links([['Matched heads',hits],['Missed heads',misses],['Perfect ends',active.filter(h=>h.tail.grade==='Perfect').map(h=>h.tail)],
-      ['Missed ends',failed.map(h=>h.tail)],['Early releases',early.map(h=>h.tail)],['Possible re-presses',again.map(h=>h.next)]])+`
-    <div class="ad-line"><strong>Release timing</strong>
-      <select aria-label="Hold measure"><option>Release error</option><option>Gap to next press</option></select></div>
+  const groups=[[t('All active holds', '全部有效起押', '始点が成立した長押し'),active],[t('Early release', '提前松手', '早離し'),early],[t('Tail Miss', '尾判 Miss', '終点 Miss'),failed],[t('Overhold', '延迟松手', '遅離し'),late],[t('Possible re-press', '疑似补按', '押し直し候補'),again]];
+  root.innerHTML=`<div class="ad-line"><strong>${t('Hold heads and releases', '长押起点与松手', '長押しの始点と離し')}</strong>
+    <select aria-label="${t('Hold filter', '长押筛选', '長押しの絞り込み')}">${groups.map(([title,g],i)=>`<option value="${i}">${title} · ${g.length}</option>`).join('')}</select></div>`+
+    metrics([[t('Head median (ms)', '起点偏差中位数 (ms)', '始点のずれの中央値 (ms)'),signed(centre)],[t('Release median (ms)', '松手偏差中位数 (ms)', '離すタイミングの中央値 (ms)'),signed(median(measured.map(h=>h.delta)))],
+      [t('Overhold median (ms)', '晚放中位数 (ms)', '遅離しの中央値 (ms)'),num(median(late.map(h=>h.delta)))],[t('Median gap (ms)', '再按间隔中位数 (ms)', '再入力間隔の中央値 (ms)'),num(median(gaps.map(h=>h.gap)))]])+
+    links([[t('Matched heads', '已配对的长押头', '対応する始点の打鍵'),hits],[t('Missed heads', '长押头漏按', '始点の押し漏れ'),misses],[t('Perfect ends', '尾判 Perfect', '終点 Perfect'),active.filter(h=>h.tail.grade==='Perfect').map(h=>h.tail)],
+      [t('Missed ends', '尾判 Miss', '終点 Miss'),failed.map(h=>h.tail)],[t('Early releases', '提前松手', '早離し'),early.map(h=>h.tail)],[t('Possible re-presses', '疑似补按', '押し直し候補'),again.map(h=>h.next)]])+`
+    <div class="ad-line"><strong>${t('Release timing', '松手时机', '離すタイミング')}</strong>
+      <select aria-label="${t('Hold measure', '长押统计指标', '長押しの集計項目')}"><option value="release">${t('Release error','松手偏差','離すタイミングのずれ')}</option><option value="gap">${t('Gap to next press','松手到下次按键的间隔','次の打鍵までの間隔')}</option></select></div>
     <div class="ad-plot"></div>
-    <p class="ad-note">Early releases can still earn Perfect. More than 100 ms early gives a Miss. Pressing again before a failed hold ends cannot recover it or hit the next note.</p>
+    <p class="ad-note">${t('Early releases can still earn Perfect. More than 100 ms early gives a Miss. Pressing again before a failed hold ends cannot recover it or hit the next note.', '提前松手仍可能获得 Perfect。提前超过 100 ms 松手会判为 Miss。长押失败后，在尾音之前重新按下既不能补救，也不会命中下一颗音符。', '早めに離しても Perfect になる場合があります。終点より 100 ms を超えて早く離すと Miss です。長押しに失敗した後、終点より前に押し直しても挽回できず、次のノーツにもヒットしません。')}</p>
     <div class="ad-list"></div>
-    <p class="ad-note">Select a time to see the release, or a re-press to locate that input. Heads and ends use their own target times. The next press in a lane can fall outside the time range.</p>`;
+    <p class="ad-note">${t('Select a time to see the release, or a re-press to locate that input. Heads and ends use their own target times. The next press in a lane can fall outside the time range.', '点击结束时刻查看松手位置，点击补按时刻定位该次按键。长押头尾分别按各自的目标时刻筛选。同轨下一次按下可能在选区外。', '終点時刻を選ぶと離した位置に、押し直しの時刻を選ぶとその入力に移動します。始点と終点はそれぞれの目標時刻で絞り込みます。同じレーンの次の打鍵は選択区間外にある場合があります。')}</p>`;
   const [filter,measure]=root.querySelectorAll('select');
   const clearLinks=checkpoint();
   filter.onchange=measure.onchange=()=>{
@@ -318,17 +339,17 @@ function holds({root,report,within,accepts,heads,links,button,onSelect,checkpoin
     const points=shown.filter(h=>h.delta!=null && (!gap || h.gap!=null)).map(h=>({
       x:h.tail.target/1000,y:gap?h.gap:h.delta,entry:h.tail,
       colour:h.tail.grade==='Miss'?'#ff8079':h.delta<0?'#cfadff':'#8adbc7',
-      label:`${stamp(h.tail.target)} · ${h.tail.lane} · ${h.tail.grade} · Release ${signed(h.delta)} ms · Gap ${num(h.gap)} ms`
+      label:`${stamp(h.tail.target)} · ${h.tail.lane} · ${h.tail.grade || t('Unknown','未确定','未確定')} · ${t('Release','松手偏差','離しのずれ')} ${signed(h.delta)} ms · ${t('Gap','再按间隔','再入力間隔')} ${num(h.gap)} ms`
     }));
     const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
     const pad=Math.max(.01,(Math.max(...xs)-Math.min(...xs))*.04);
     const floor=Math.floor(Math.min(gap?0:-100,...ys)/20)*20, ceil=Math.ceil(Math.max(20,...ys)/20)*20;
     scatter(root.querySelector('.ad-plot'),points,[Math.min(...xs)-pad,Math.max(...xs)+pad],[floor,ceil],
-      'Adjusted hold end (s)',gap?'Gap to next press (ms)':'Release error (ms) · Red marks a Miss',onSelect,gap?null:-100);
-    root.querySelector('.ad-list').innerHTML=table(['End','Lane','Head (ms)','Release (ms)','Result','Gap (ms)','Re-press'],shown.map(h=>[
+      t('Adjusted hold end (s)', '调整后的长押结束时刻 (秒)', '補正後の長押し終点 (秒)'),gap?t('Gap to next press (ms)', '到下次按键的间隔 (ms)', '次の打鍵までの間隔 (ms)'):t('Release error (ms) · Red marks a Miss', '松手偏差 (ms) · 红色表示 Miss', '離すタイミングのずれ (ms) · 赤は Miss'),onSelect,gap?null:-100);
+    root.querySelector('.ad-list').innerHTML=table([t('End', '结束时刻', '終点'),t('Lane', '轨道', 'レーン'),t('Head (ms)', '起点偏差 (ms)', '始点のずれ (ms)'),t('Release (ms)', '松手偏差 (ms)', '離しのずれ (ms)'),t('Result', '判定', '判定'),t('Gap (ms)', '再按间隔 (ms)', '再入力間隔 (ms)'),t('Re-press', '补按', '押し直し')],shown.map(h=>[
       button(stamp(h.tail.target),()=>onSelect(h.tail),'ad-link'),h.tail.lane,
       button(signed(h.head.delta),()=>onSelect(h.head),'ad-link'),signed(h.delta),
-      h.tail.grade==='Miss'?'<span class="ad-miss">Miss</span>':h.tail.grade||'Unknown',num(h.gap),
+      h.tail.grade==='Miss'?'<span class="ad-miss">Miss</span>':h.tail.grade||t('Unknown','未确定','未確定'),num(h.gap),
       h.regrab?button(stamp(h.next.position),()=>onSelect(h.next),'ad-link ad-miss'):'—'
     ]));
   };
@@ -338,7 +359,7 @@ function holds({root,report,within,accepts,heads,links,button,onSelect,checkpoin
 function simulation(root, {data, report, onSimulate, onReset}) {
   const original = analyze(data);
   const curves = [sweep(data, false), sweep(data, true)];
-  const modes = ['Normal', 'Expert'];
+  const modes = [t('Normal', '通常', '通常'), 'Expert'];
   const colours = ['#8adbc7', '#cfadff'];
   const sign = n => (n > 0 ? '+' : '') + n;
   const describe = r => modes[+r.expert] + ' ' + sign(r.dial);
@@ -349,42 +370,45 @@ function simulation(root, {data, report, onSimulate, onReset}) {
   }
   const first = counts(original), active = counts(report);
   const comparison = [
-    ['Recorded · ' + describe(original), ...first],
-    ['Active · ' + describe(report), ...active],
-    ['Change', ...active.map((n,i) => sign(n - first[i]))]
+    [t('Recorded · ', '原始 · ', '記録時 · ') + describe(original), ...first],
+    [t('Active · ', '当前 · ', '適用中 · ') + describe(report), ...active],
+    [t('Change', '变化', '差分'), ...active.map((n,i) => sign(n - first[i]))]
   ];
   root.innerHTML = `
     <div class="ad-box ad-sim">
-      <strong>Perfect heads by tap dial</strong>
-      <p class="ad-note">Preview the whole song by dragging on the graph. Each dial step shifts the targets by 0.1 ms. The music offset stays at ${sign(data.music)} ms.</p>
+      <strong>${t('Perfect heads by tap dial', '各打键偏移刻度下的音符头 Perfect 数', 'タップ調整値ごとの始点 Perfect 数')}</strong>
+      <p class="ad-note">${t(
+        `Preview the whole song by dragging on the graph. Each dial step shifts the targets by 0.1 ms. The music offset stays at ${sign(data.music)} ms.`,
+        `在图上拖动即可预览全曲的试算结果。每格调整 0.1 ms，音乐偏移固定为 ${sign(data.music)} ms。`,
+        `グラフをドラッグすると全曲の試算結果をプレビューできます。1 目盛りは 0.1 ms で、楽曲の補正値は ${sign(data.music)} ms に固定されます。`)}</p>
       <div class="ad-line ad-keys">
-        <span style="color:#8adbc7">● Normal ±33.34 ms</span>
+        <span style="color:#8adbc7">● ${modes[0]} ±33.34 ms</span>
         <span style="color:#cfadff">● Expert ±16.67 ms</span>
-        <span>┆ Recorded</span><span style="color:#ffd479">│ Preview</span>
+        <span>┆ ${t('Recorded','原始','記録時')}</span><span style="color:#ffd479">│ ${t('Preview','预览','プレビュー')}</span>
       </div>
-      <canvas role="img" aria-label="Perfect head counts from dial minus 1000 to plus 1000. Use the slider to inspect the counts."></canvas>
+      <canvas role="img" aria-label="${t('Perfect head counts from dial minus 1000 to plus 1000. Use the slider to inspect the counts.', '打键偏移从 −1000 到 +1000 时的音符头 Perfect 数。拖动滑块查看各刻度的数量。', '調整値 −1000 から +1000 までの始点 Perfect 数です。スライダーで各値の個数を確認できます。')}"></canvas>
       <form>
         <div class="ad-line">
-          <input type="range" aria-label="Tap dial" min="-1000" max="1000" step="1" value="${report.dial}">
-          <input type="number" aria-label="Exact tap dial" required min="-1000" max="1000" step="1" value="${report.dial}">
-          <select aria-label="Judgement mode"><option>Normal</option><option>Expert</option></select>
+          <input type="range" aria-label="${t('Tap dial', '打键偏移刻度', 'タップ調整値')}" min="-1000" max="1000" step="1" value="${report.dial}">
+          <input type="number" aria-label="${t('Exact tap dial', '精确输入打键偏移刻度', 'タップ調整値の数値入力')}" required min="-1000" max="1000" step="1" value="${report.dial}">
+          <select aria-label="${t('Judgement mode', '判定模式', '判定モード')}"><option value="normal">${modes[0]}</option><option value="expert">Expert</option></select>
         </div>
         <output></output>
         <div class="ad-line">
-          <button type="submit" class="ad-primary">Apply simulation</button>
-          <button type="button" class="ad-restore">Restore original</button>
+          <button type="submit" class="ad-primary">${t('Apply simulation', '应用试算', '試算を適用')}</button>
+          <button type="button" class="ad-restore">${t('Restore original', '恢复原始', '元に戻す')}</button>
         </div>
       </form>
-      <div class="ad-line ad-targets">Preview peak</div>
+      <div class="ad-line ad-targets">${t('Preview peak', '预览 Perfect 数最多的刻度', 'Perfect 数が最大になる値をプレビュー')}</div>
     </div>
     <div class="ad-box">
-      <strong>Whole song with active hold ends</strong>
+      <strong>${t('Whole song with active hold ends', '全曲统计（含有效长押尾）', '全曲の集計（有効な長押し終点を含む）')}</strong>
       <div class="ad-table"><table><thead><tr>
-        ${['Settings','Total', ...grades].map(t=>`<th>${t}</th>`).join('')}
+        ${[t('Settings', '设置', '設定'),t('Total', '总计', '合計'), ...grades].map(t=>`<th>${t}</th>`).join('')}
       </tr></thead><tbody>
         ${comparison.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
       </tbody></table></div>
-      <p class="ad-note">Apply to recalculate all tabs with the same inputs. The graph counts heads only. The table includes valid hold ends, so totals can change when a hold fails to start.</p>
+      <p class="ad-note">${t('Apply to recalculate all tabs with the same inputs. The graph counts heads only. The table includes valid hold ends, so totals can change when a hold fails to start.', '应用试算后，所有页面都会使用同一组按键重新计算。曲线只统计音符头，表格还计入有效的长押尾，因此长押起点失败时总数可能变化。', '試算を適用すると、同じ入力で全タブを再計算します。グラフは始点のみ、表は有効な長押しの終点も含めて集計します。長押しが成立しない場合、合計数が変わることがあります。')}</p>
     </div>`;
 
   const get = selector => root.querySelector(selector);
@@ -443,8 +467,8 @@ function simulation(root, {data, report, onSimulate, onReset}) {
     get('[type=submit]').disabled = !ok;
     if (ok) slider.value = d;
     get('output').textContent = ok
-      ? `${sign(d)} (${d>0?'+':''}${(d/10).toFixed(1)} ms) · Matched ${analyze(data,{dial:d}).hits.length} · Normal ${curves[0][d+1000]} · Expert ${curves[1][d+1000]}`
-      : 'Enter an integer between −1000 and +1000.';
+      ? `${sign(d)} (${d>0?'+':''}${(d/10).toFixed(1)} ms) · ${t('Matched','已配对','対応あり')} ${analyze(data,{dial:d}).hits.length} · ${modes[0]} ${curves[0][d+1000]} · Expert ${curves[1][d+1000]}`
+      : t('Enter an integer between −1000 and +1000.', '请输入 −1000 至 +1000 之间的整数。', '−1000 から +1000 までの整数を入力してください。');
     draw();
   }
   function choose(dial) {
