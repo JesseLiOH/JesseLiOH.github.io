@@ -5,86 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Inspect a 6K Lunatic play of Yurikago no Uta. Follow each lane, check chord and hold timing, and simulate a different offset.">
-  <title>揺籃の唄 · Timing Analyzer sample · FrSCN</title>
+  <title data-zh="揺籃の唄 · Timing Analyzer 示例报告 · FrSCN" data-ja="揺籃の唄 · Timing Analyzer サンプルレポート · FrSCN">揺籃の唄 · Timing Analyzer sample · FrSCN</title>
   <link rel="stylesheet" href="../../assets/home.css?v=site-nav-2">
   <link rel="stylesheet" href="../../assets/footer.css">
-  <link rel="stylesheet" href="./report.css?v=0.10.3-2">
-  <script type="module" src="./report.js"></script>
+  <link rel="stylesheet" href="./report.css?v=0.10.4">
+  <link rel="stylesheet" href="./app.css?v=0.10.4">
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
+  <script type="module" src="./report.js?v=0.10.4"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="site-shell header-inner">
-      <a class="wordmark" href="../../index.html" aria-label="FrSCN home">FrSCN<span>.</span></a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="../../index.html">Home</a>
-        <a href="../../index.html#projects" aria-current="location">Projects</a>
-        <a href="../../lyrics/index.html">Lyrics</a>
-        <a href="../../index.html#travel">Travel</a>
-        <a href="../../about/index.html">About</a>
-      </nav>
-      <select class="locale" aria-label="Site language">
-        <option value="en" lang="en" selected>English</option>
-        <option value="zh-Hans" lang="zh-Hans" disabled>简体中文 (Planned)</option>
-        <option value="ja" lang="ja" disabled>日本語 (Planned)</option>
-        <option value="fr" lang="fr" disabled>Français (Planned)</option>
+  <a class="skip-link" href="#main" data-zh="跳到正文" data-ja="本文へ移動">Skip to content</a>
+  <header class="app-bar">
+    <a class="back" href="../#timing-analyzer">‹ DankaguPL Lab</a>
+    <strong>Timing Analyzer · <span data-zh="示例报告" data-ja="サンプルレポート">Sample report</span></strong>
+    <label class="language">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg>
+      <select id="language" aria-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh-CN">简体中文</option>
+        <option value="ja" lang="ja">日本語</option>
       </select>
-    </div>
+    </label>
   </header>
   <main id="main" class="ta">
-    <div class="ta-crumb"><a href="../#timing-analyzer">← DankaguPL Lab</a><span>Timing Analyzer</span><span>Sample report</span></div>
     <header class="song">
       <div>
         <h1 lang="ja">揺籃の唄</h1>
         <p>Yurikago no Uta <span>·</span> #0284 <span>·</span> 6K Lunatic 21 <span>·</span> 190 BPM</p>
       </div>
-      <a class="download" href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/download/timing-v0.10.3/DankaguPL_Timing_Analyzer_v0.10.3_Windows_x64.exe">↓ Download EXE <span>Windows x64</span></a>
+      <a class="download" href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/tag/timing-v0.10.4"><b data-zh="↓ 下载 EXE" data-ja="↓ EXE をダウンロード">↓ Download EXE</b> <span>Windows x64</span></a>
     </header>
-    <p id="loading" role="status">Opening the sample… Enable JavaScript to explore this play.</p>
+    <p id="loading" role="status" data-zh="正在打开示例报告… 请启用 JavaScript 查看本次演奏。" data-ja="サンプルを読み込んでいます… このプレイを見るには JavaScript を有効にしてください。">Opening the sample… Enable JavaScript to explore this play.</p>
     <div id="report" hidden>
-      <div class="judgements" aria-label="Estimated judgements" id="grades"></div>
+      <div class="judgements" aria-label="Estimated judgements" data-aria-zh="估算判定" data-aria-ja="推定判定" id="grades"></div>
       <div class="state-line">
-        <span id="status"></span><button id="restore" class="minor" hidden>Restore original</button>
+        <span id="status"></span><button id="restore" class="minor" hidden data-zh="恢复原始" data-ja="記録に戻す">Restore original</button>
         <span id="adjustment"></span>
-        <a href="#reading">How to read this report ↓</a>
+        <a href="#reading" data-zh="如何阅读这份报告 ↓" data-ja="レポートの見方 ↓">How to read this report ↓</a>
       </div>
       <div class="work">
-        <section aria-label="Analysis" id="analysis">
-          <nav aria-label="Report views" id="views"></nav>
+        <section aria-label="Analysis" data-aria-zh="分析" data-aria-ja="分析" id="analysis">
+          <nav aria-label="Report views" data-aria-zh="报告视图" data-aria-ja="レポートの表示切り替え" id="views"></nav>
           <div class="filters">
-            <label>Lane <select id="lane"><option value="">All lanes</option></select></label>
-            <form id="period" aria-label="Time range in seconds">
-              <label>From <input id="from" type="number" min="0" step="any" required aria-label="From (seconds)"></label>
-              <label>to <input id="to" type="number" min="0" step="any" required aria-label="To (seconds)"> s</label>
-              <button class="minor">Apply</button>
+            <label><span data-zh="轨道" data-ja="レーン">Lane</span> <select id="lane"><option value="" data-zh="全部轨道" data-ja="全レーン">All lanes</option></select></label>
+            <form id="period" aria-label="Time range in seconds" data-aria-zh="时间范围（秒）" data-aria-ja="時間範囲（秒）">
+              <label><span data-zh="从" data-ja="開始">From</span> <input id="from" type="number" min="0" step="any" required aria-label="From (seconds)" data-aria-zh="开始时间（秒）" data-aria-ja="開始時刻（秒）"></label>
+              <label><span data-zh="到" data-ja="終了">to</span> <input id="to" type="number" min="0" step="any" required aria-label="To (seconds)" data-aria-zh="结束时间（秒）" data-aria-ja="終了時刻（秒）"> <span data-zh="秒" data-ja="秒">s</span></label>
+              <button class="minor" data-zh="应用" data-ja="適用">Apply</button>
             </form>
-            <button class="minor" id="whole">Full song</button>
-            <a href="#timeline" class="mobile">Timeline ↓</a>
+            <button class="minor" id="whole" data-zh="全曲" data-ja="曲全体">Full song</button>
+            <a href="#timeline" class="mobile" data-zh="时间轴 ↓" data-ja="タイムライン ↓">Timeline ↓</a>
           </div>
           <div class="stats" id="stats"></div>
           <div id="panel"></div>
           <div id="inspect" aria-live="polite"></div>
         </section>
         <section id="timeline" aria-labelledby="timeline-title">
-          <div class="timeline-title"><h2 id="timeline-title">Play timeline</h2><a href="#analysis" class="mobile">Analysis ↑</a><span>Later ↑</span></div>
+          <div class="timeline-title"><h2 id="timeline-title" data-zh="演奏时间轴" data-ja="プレイのタイムライン">Play timeline</h2><a href="#analysis" class="mobile" data-zh="分析 ↑" data-ja="分析 ↑">Analysis ↑</a><span data-zh="时间向上 ↑" data-ja="上に進行 ↑">Later ↑</span></div>
           <div id="roll"></div>
         </section>
       </div>
     </div>
     <section id="reading" aria-labelledby="guide-heading">
-      <h2 id="guide-heading">Reading the sample</h2>
-      <p>This is one recorded play. Your browser displays the sample and runs simulations locally. To record or review your own play, use <a href="../#timing-analyzer">Timing Analyzer for Windows</a>.</p>
+      <h2 id="guide-heading" data-zh="示例报告解读" data-ja="サンプルの見方">Reading the sample</h2>
+      <p><span data-zh="这是一局真实的演奏记录。浏览器在本地显示示例并进行模拟。要录制或复盘自己的演奏，请使用" data-ja="実際のプレイ 1 回分の記録です。サンプルの表示とシミュレーションはブラウザー内で行います。ご自身のプレイの記録や振り返りには">This is one recorded play. Your browser displays the sample and runs simulations locally. To record or review your own play, use</span> <a href="../#timing-analyzer" data-zh="Windows 版 Timing Analyzer" data-ja="Windows 版 Timing Analyzer">Timing Analyzer for Windows</a><span data-zh="。" data-ja=" をお使いください。">.</span> <a data-language href="./learn.html" data-zh="查看详细使用指南 →" data-ja="詳しい使い方を見る →">Read the full guide →</a></p>
       <div class="notes">
-        <div><h3>Start at 87.273 s</h3><p>On K, a Perfect hold start is followed by a release about 510 ms early. The next K press comes 85 ms later, while the hold is still on the chart. It cannot restart that hold. Select <strong>Miss</strong> to compare this with the two missed taps at 89.994 s.</p></div>
-        <div><h3>Compare a passage</h3><p>Drag across the overview in either direction, or enter a time range. Timing errors measure presses against adjusted note starts. Negative values are early. The grade totals include active hold ends. Timing averages use matched starts only.</p></div>
-        <div><h3>Try another setting</h3><p>Simulation recalculates the whole play from the same inputs. Apply a tap adjustment or Expert mode, then switch views to inspect the changes. Recorded combo drops stay fixed. Estimated judgements can differ from the game.</p></div>
+        <div><h3 data-zh="从 87.273 秒看起" data-ja="まずは 87.273 秒の場面から">Start at 87.273 s</h3><p><span data-zh="K 轨的长押起手为 Perfect，但松手早了约 510 ms。85 ms 后再次按下 K 时，谱面上的长押还没结束，补按无法恢复这条长押。点击" data-ja="K レーンの長押しは始点が Perfect でしたが、約 510 ms 早くキーを離しています。85 ms 後に K を押し直しても、まだ譜面上の終点より前なので長押しは再開できません。">On K, a Perfect hold start is followed by a release about 510 ms early. The next K press comes 85 ms later, while the hold is still on the chart. It cannot restart that hold. Select</span> <strong>Miss</strong> <span data-zh="可对比 89.994 秒处漏掉的两个单押。" data-ja="を選んで、89.994 秒に押し漏らした 2 個の単押しと比べてみましょう。">to compare this with the two missed taps at 89.994 s.</span></p></div>
+        <div><h3 data-zh="选取片段进行比较" data-ja="区間を選んで比較">Compare a passage</h3><p data-zh="在总览上向左或向右拖选，也可以直接输入时间范围。偏差是实际按下时间减去调整后的音符起始时间，负值表示偏早。判定总数包含成功起手的长押尾，平均偏差只统计已配对的音符头。" data-ja="概要のグラフを左右どちらかにドラッグするか、時間範囲を入力します。ずれは打鍵時刻から補正後のノーツの始点時刻を引いた値で、負の値は早めの打鍵を表します。判定の合計には成立した長押しの終点も含みます。平均のずれは打鍵と対応した始点だけで計算します。">Drag across the overview in either direction, or enter a time range. Timing errors measure presses against adjusted note starts. Negative values are early. The grade totals include active hold ends. Timing averages use matched starts only.</p></div>
+        <div><h3 data-zh="尝试其他设置" data-ja="別の設定を試す">Try another setting</h3><p data-zh="模拟会用同一组输入重新计算全曲结果。调整打键偏移或启用 Expert 后，切换到其他视图即可查看变化。录制时观测到的断连时间保持不变。估算判定可能与游戏内的结果不同。" data-ja="シミュレーションでは同じ入力を使って曲全体を再計算します。タップ補正や Expert モードを適用し、表示を切り替えて変化を確認しましょう。記録されたコンボ切れの時刻は変わりません。推定判定はゲーム内の結果と異なる場合があります。">Simulation recalculates the whole play from the same inputs. Apply a tap adjustment or Expert mode, then switch views to inspect the changes. Recorded combo drops stay fixed. Estimated judgements can differ from the game.</p></div>
       </div>
     </section>
   </main>
   <footer class="site-footer">
-    <nav class="site-footer-links" aria-label="Footer">
-      <a class="footer-brand" href="../../index.html" aria-label="FrSCN home">FrSCN<span aria-hidden="true">.</span></a>
-      <a href="https://forms.gle/6vsonCgi7jmncady7">Submit feedback</a>
+    <nav class="site-footer-links" aria-label="Footer" data-aria-zh="页脚" data-aria-ja="フッター">
+      <a class="footer-brand" href="../../index.html" aria-label="FrSCN home" data-aria-zh="FrSCN 首页" data-aria-ja="FrSCN ホーム">FrSCN<span aria-hidden="true">.</span></a>
+      <a href="https://forms.gle/6vsonCgi7jmncady7" data-zh="提交反馈" data-ja="フィードバックを送る">Submit feedback</a>
       <a href="https://github.com/JesseLiOH">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </footer>
