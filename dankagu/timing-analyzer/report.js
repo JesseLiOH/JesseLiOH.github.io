@@ -90,7 +90,7 @@ function openSample(data) {
     bucket = {rows:[...rows].sort(byTime),label};
     tab = 'Events';
     filter = 'All';
-    if (!rows.includes(selected)) choose(bucket.rows[0]);
+    // renderEvents selects and focuses the first row before the inspector reads its plot.
     render();
     el('analysis').scrollIntoView({block:'nearest'});
   }
