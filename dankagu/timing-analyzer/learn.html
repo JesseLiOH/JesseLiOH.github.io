@@ -3,11 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url=../">
-  <title>DankaguPL Lab · FrSCN</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Use your in-game controls to record a play on Windows, inspect a combo break and read the timing scatter plot and histogram in DankaguPL Timing Analyzer.">
+  <title data-zh="Timing Analyzer 使用指南 · DankaguPL Lab" data-ja="Timing Analyzer の使い方 · DankaguPL Lab">Timing Analyzer guide · DankaguPL Lab</title>
+  <link rel="stylesheet" href="../../assets/home.css?v=site-nav-2">
+  <link rel="stylesheet" href="../../assets/footer.css">
+  <link rel="stylesheet" href="./app.css?v=0.12.0">
+  <link rel="stylesheet" href="./guide/viewer.css">
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
+  <script type="module" src="./language.js"></script>
+  <script type="module" src="./guide/viewer.js?v=0120-2"></script>
+  <style>
+    .guide .intro {padding-bottom:2rem}
+    .guide .intro h1 {text-wrap:balance}
+    .guide .intro>p {max-width:67ch}
+    .guide .intro .tagline {margin:1.6rem 0 .55rem;color:var(--paper);font-size:clamp(1.25rem,2.2vw,1.75rem);font-weight:600;line-height:1.35}
+    .guide .intro .tagline+p {margin-top:0}
+    .guide .intro nav a {text-align:center}
+    .guide .g-index {justify-content:space-between;column-gap:1rem}
+    .guide .part{display:block;color:var(--g-mint);font:500 .88rem var(--mono);margin-bottom:.9rem}
+    .guide .chapter{grid-template-columns:minmax(0, .73fr) minmax(0, 1.27fr);gap:clamp(1.8rem,4vw,3.5rem)}
+    .guide .chapter .copy h2 {position:static;margin-bottom:1.2rem;line-height:1.23}
+    .guide .chapter .copy{line-height:1.72;color:#d3ced8;min-width:0}
+    .guide .copy p {margin:0 0 1em}
+    .guide .copy h2 {color:var(--paper)}
+    .guide .copy p:last-child{margin-bottom:0}
+    .guide .chapter .g-body figure[data-shot]{margin:0}
+    .guide .copy .hint {padding-left:1rem;border-left:2px solid var(--g-lilac);color:#beb7c8;font-size:.93rem}
+    .guide .g-faq summary {line-height:1.5}
+    .guide .g-faq a,.guide .outro a {color:var(--mint);text-decoration:underline;text-underline-offset:.2em}
+    .guide .outro{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;border-top:1px solid var(--edge);padding:1.6rem 0;font-weight:550}
+    @media(min-width:860px){.guide .chapter .copy{position:sticky;top:2rem}}
+    @media(max-width:859px){.guide .chapter{grid-template-columns:minmax(0,1fr)}.guide .g-index{justify-content:flex-start;column-gap:1.25rem}}
+    @media(max-width:460px){.guide .intro h1{font-size:clamp(1.25rem,6.1vw,1.75rem)}.guide .intro small{font-size:.68rem}}
+  </style>
 </head>
-<body>
-  <p><a href="../">Return to DankaguPL Lab</a></p>
+<body class="manual">
+  <a class="skip-link" href="#main" data-zh="跳到正文" data-ja="本文へ移動">Skip to content</a>
+  <header class="app-bar">
+    <a class="back" href="../#timing-analyzer">‹ DankaguPL Lab</a>
+    <strong>Timing Analyzer · <span data-zh="使用指南" data-ja="使い方">Player guide</span></strong>
+    <label class="language">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg>
+      <select id="language" aria-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh-CN">简体中文</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="main" class="guide">
+    <div class="intro">
+      <div>
+        <img src="./app-icon.svg" width="88" height="88" alt="">
+        <div><h1>Timing Analyzer</h1><small>v0.12.0 · Windows x64 · 4K / 6K</small></div>
+      </div>
+<p class="tagline" data-zh="刚才那次断连，发生在哪一轨？" data-ja="コンボが切れたのは、どのレーン？">Which lane broke your combo?</p>
+<p data-zh="打完一局，把谱面和游戏读到的输入叠在一起。一次同押里哪一轨先按，长押在哪一刻松手，都能在时间轴上看清。再打开分析，看看整首曲子打得偏快还是偏慢。" data-ja="譜面とゲームが受け取った入力を重ねて、同時押しでどのレーンを先に押したか、ロングノーツをいつ離したかを確認できます。曲全体で早押しと遅押しのどちらが多いかもグラフでわかります。">Line up the chart with the inputs the game received. See which note in a chord came first, when you let go of a hold and whether you tend to play early or late across the song.</p>
+<nav aria-label="Timing Analyzer"><a href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/tag/timing-v0.12.0" data-zh="在 GitHub 下载 EXE" data-ja="GitHub で EXE をダウンロード">Download EXE on GitHub</a><a data-language href="./" data-zh="查看示例报告" data-ja="サンプルレポートを見る">View sample report</a></nav>
+</div>
+<nav class="g-index" aria-label="Contents" data-aria-zh="目录" data-aria-ja="目次"><a href="#record" data-zh="录制一局" data-ja="演奏を記録">Record a play</a><a href="#timeline" data-zh="查看时间轴" data-ja="タイムライン">Read the timeline</a><a href="#analysis" data-zh="分析打键时机" data-ja="タイミング分析">Analyze timing</a><a href="#faq" data-zh="常见问题" data-ja="よくある質問">Questions</a></nav>
+<section id="record" class="g-section chapter"><div class="copy"><span class="part">01 / 03</span><h2 data-zh="从选曲界面开始" data-ja="選曲画面から始める">Start at song selection</h2><p data-zh="游戏停在选曲界面，运行 Windows 版 EXE，等到显示「游戏检查已通过」。如果先开了工具，进入选曲界面后点一次「检测游戏」。" data-ja="ゲームの選曲画面で Windows 版の EXE を起動し、「ゲームの確認が完了しました」と表示されるのを待ちます。先にツールを開いた場合は「ゲームを確認」を押します。">Run the Windows EXE with the game on the song selection screen. Wait for “Game check passed”. If you opened the app first, click “Check game”.</p><p data-zh="点击「开始录制」，在倒计时结束前切回游戏并点击「挑战」。演奏时保持游戏在前台，暂停或重试可能中断录制。" data-ja="「記録開始」を押したら、カウントダウンが終わるまでにゲームに戻り、「チャレンジ」を開始します。演奏中はゲームを前面に表示してください。一時停止やリトライで記録が途切れることがあります。">Click “Start Recording”, return to the game and select “Challenge” before the countdown ends. Keep the game in focus. Pausing or retrying may interrupt the recording.</p><p class="hint" data-zh="沿用游戏里的键盘或手柄设置，无需另绑按键。在「设置」里可以指定保存位置，并把倒计时调到 5 至 60 秒。" data-ja="キーボードもコントローラーもゲーム内の設定のまま使えます。「設定」で保存先とカウントダウンの長さ（5～60 秒）を変更できます。">Use your in-game keyboard or controller bindings. Settings lets you change the countdown from 5 to 60 seconds and choose where to save your plays.</p></div><div class="g-body"><figure data-shot="main" hidden><figcaption><span data-zh="先开始录制，再回到游戏点「挑战」。" data-ja="「記録開始」を押してからゲームで「チャレンジ」を選びます。">Start recording before you select Challenge.</span></figcaption></figure></div></section>
+<section id="timeline" class="g-section chapter"><div class="copy"><span class="part">02 / 03</span><h2 data-zh="找到漏掉的那一拍" data-ja="ミスした瞬間を探す">Find the missed note</h2><p data-zh="演奏结束后会自动打开纵向时间轴。曲首在底部，向上滚动查看后续音符。按住 Ctrl 滚动鼠标滚轮可以缩放，也可以在「跳至」里输入秒数。" data-ja="演奏が終わるとタイムラインが開きます。曲の先頭は下です。上へスクロールすると先に進み、Ctrl キーを押しながらホイールを回すと拡大・縮小できます。「移動先」に秒数を入力して移動することもできます。">The song starts at the bottom of the timeline, which opens after each play. Scroll up to move forward, hold Ctrl while scrolling to zoom, or enter a time in “Go to”.</p><p data-zh="同时开启谱面、自己的按键和精度窗口。看长押时，沿着同一轨对比起点和尾点，点击音符即可查看具体时刻。" data-ja="譜面、自分の入力、判定範囲を重ねて表示します。ロングノーツは同じレーンの入力と始点・終点を見比べてみましょう。ノーツをクリックすると詳しい時刻がわかります。">Show the chart, your inputs and the judgement windows together. Compare a hold’s start and end with the input on the same lane. Click a note for the exact times.</p><p class="hint" data-zh="用「上一处」和「下一处」跳到断连附近，再检查相邻轨道。断连标记显示的是大致位置。" data-ja="「前のコンボ切れ」「次のコンボ切れ」で移動し、隣のレーンも確認してみましょう。コンボ切れの印はおおよその位置を示します。">To review a combo break, use “Previous break” or “Next break”, then check the surrounding lanes. Break markers show approximate locations.</p></div><div class="g-body"><figure data-shot="timeline" hidden><figcaption><span data-zh="约 30.2 秒，谱面的青色音符在第 4 轨，橙色输入却出现在第 5 轨。" data-ja="30.2 秒付近では、譜面の水色のノーツは 4 レーン目にありますが、オレンジ色の入力は 5 レーン目に記録されています。">At about 30.2 s, the chart calls for a tap on lane 4 (cyan). The input appears on lane 5 (orange).</span></figcaption></figure></div></section>
+<section id="analysis" class="g-section chapter"><div class="copy"><span class="part">03 / 03</span><h2 data-zh="看哪一段开始偏快或偏慢" data-ja="タイミングの傾向をつかむ">See where your timing shifts</h2><p data-zh="点时间轴左侧的「分析打键时机」。在「总览」里沿着散点图找出偏差集中的段落，再看直方图，判断整体偏早还是偏晚。" data-ja="タイムライン左側の「タイミング分析」を押します。「概要」の散布図でタイミングが乱れる区間を探し、ヒストグラムで早押しと遅押しの傾向を確認します。">Click “Analyze” on the left of the timeline. In Overview, follow the scatter plot along the song to find a difficult passage. Use the histogram to see how often you hit early or late.</p><p data-zh="按轨道或时段筛选，单独查看想练的部分。点击 Miss 数字可以逐条查看漏键。回到时间轴时会保留之前的位置和缩放比例。" data-ja="レーンや区間を絞ると、苦手な箇所だけを確認できます。Miss の件数を押すと個別のミスが表示されます。タイムラインに戻っても位置と表示倍率はそのままです。">Filter by lane or time range to isolate a passage. Select the Miss count to inspect individual misses. Return to the timeline without losing your position or zoom.</p><p class="hint" data-zh="判定总数包含长押尾。直方图只统计匹配到按下输入的单押和长押头。" data-ja="判定数にはロングノーツの終点も含まれます。ヒストグラムの対象は、入力と対応したタップとロングノーツの始点だけです。">Judgement totals include hold ends. The histogram covers matched taps and hold starts only.</p></div><div class="g-body"><figure data-shot="overview" hidden><figcaption><span data-zh="「游戏原生判定 · 已核对」表示分析使用了游戏记录的判定和偏差。" data-ja="「ゲーム判定 · 照合済み」と表示されたときは、ゲームが記録した判定とタイミングのずれを使います。">“NATIVE · VERIFIED” means the analysis uses the game’s own judgements and timing offsets.</span></figcaption></figure></div></section>
+<section id="faq" class="g-section"><h2 data-zh="常见问题" data-ja="よくある質問">Questions</h2><div class="g-body g-faq">
+<details><summary data-zh="怎样分辨游戏判定和本地估算？" data-ja="ゲーム判定とローカル推定はどう見分ける？">How do I know which judgements I’m looking at?</summary><p data-zh="看「总览」顶部。显示「游戏原生判定 · 已核对」时，程序已核对本局的游戏判定记录。如果核对未通过，或旧记录没有保存原生判定，谱面可用时会标明「本地估算」。模拟功能使用本地计算。" data-ja="「概要」の上部に「ゲーム判定 · 照合済み」とあれば、ゲーム内の判定履歴と演奏記録の照合が済んでいます。照合できなかった場合や古い記録に判定がない場合は、譜面を確認できれば「ローカル推定」と表示されます。シミュレーションにはローカルの計算結果を使います。">Check the top of Overview. “NATIVE · VERIFIED” means the app checked the game’s judgement history against the recorded play. If that check fails, or an older recording has no game judgements, the app shows “LOCAL ESTIMATE” when the chart is available. Simulations use a local calculation.</p></details>
+<details><summary data-zh="2 ms 指的是什么？" data-ja="2 ms は何を表す？">What does 2 ms mean?</summary><p data-zh="Windows 版从游戏内存读取轨道输入，目标采样间隔为 2 ms，实际间隔会受系统调度影响。时间轴显示程序观察到输入变化的时刻。物理按键可能更早触发，游戏也会单独记录判定时刻。" data-ja="Windows 版はゲームのメモリから各レーンの入力を約 2 ms ごとに読み取ります。実際の間隔はシステムの負荷などで変わります。タイムラインが示すのは入力の変化を観測した時刻です。物理キーを押した時刻やゲームの判定時刻とは異なる場合があります。">The Windows app reads lane inputs from game memory at a target interval of 2 ms. Scheduling can change that interval. The timeline shows when the app observed the input change. The physical key can move earlier, and the game records its own judgement time.</p></details>
+<details><summary data-zh="为什么 Miss 数和断连次数不一样？" data-ja="Miss の数とコンボが切れた回数が違うのはなぜ？">Why can the Miss and combo break counts differ?</summary><p data-zh="Bad 会断连，但不算 Miss。长押过早松手可能在尾点被判为 Miss。连续漏掉多个音符时，连击数可能还没重新累积。时间轴还会单独记录观测到的连击数下降次数。" data-ja="Bad でもコンボは切れますが、Miss には数えません。ロングノーツを早く離しすぎると、終点が Miss になることがあります。連続してミスすると、コンボが戻る前に次の Miss が出ることもあります。タイムラインではコンボ数の減少を別に記録します。">A Bad breaks your combo without adding a Miss. Releasing a hold too early can add a Miss at its end. Several misses in a row can happen before you rebuild your combo, and the timeline tracks drops in the combo counter separately.</p></details>
+<details><summary data-zh="支持哪些游戏版本？" data-ja="記録できるゲームのバージョンは？">Which game builds can I record?</summary><p data-zh="v0.12.0 支持已验证的 DLC 17、DLC 18 对应游戏版本，可录制 4K 和 6K。游戏检查未通过时，先在「设置」中确认游戏目录。更新的游戏版本可能需要等待工具适配。" data-ja="v0.12.0 は DLC 17・18 に対応する動作確認済みのゲームバージョンで 4K と 6K を記録できます。ゲームの確認に失敗した場合は「設定」でゲームフォルダーを確認してください。ゲームの更新後はツールの対応を待つ必要がある場合があります。">Version 0.12.0 supports 4K and 6K on verified game builds corresponding to DLC 17 and DLC 18. Check the game folder in Settings if the game check fails. A newer game build may need an analyzer update.</p></details>
+<details><summary data-zh="记录保存在哪里？怎么重新打开？" data-ja="記録の保存先と開き直し方は？">Where do recordings go?</summary><p data-zh="每局生成一个 .json.gz 文件，默认存在当前用户桌面的 Recordings 文件夹。点「打开已有记录…」可重看 .json 或 .json.gz 文件。如果只看到输入，请检查游戏目录。程序需要对应的本地谱面才能还原谱面轨迹并进行分析。" data-ja="初期設定では、演奏ごとにデスクトップの Recordings フォルダーに .json.gz ファイルを 1 つ保存します。「保存済みの記録を開く…」から .json または .json.gz を選んでください。入力しか見えない場合はゲームフォルダーを確認してください。譜面の再現と分析には対応するローカルの譜面が必要です。">Each play is saved as one .json.gz file in the Recordings folder on your desktop by default. Choose “Open saved recording…” to revisit a .json or .json.gz file. If only your inputs appear, check the game folder. The app needs the matching local chart to rebuild the timeline and run the analysis.</p></details>
+</div></section>
+<section id="sample" class="g-section"><h2 data-zh="试试互动示例" data-ja="サンプルで試す">Try a sample play</h2><div class="g-body"><p class="g-lead" data-zh="打开《揺籃の唄》（0284，6K Lunatic），看看 87.273 秒时 K 轨提前松手、L 轨继续按住的情况。这份旧版键盘记录使用本地估算。上方截图展示的是另一局《U.N.OWEN就是她吗？》（0083，6K Hard），已通过游戏原生判定核对。" data-ja="「揺籃の唄」（0284、6K Lunatic）の 87.273 秒付近で、L を押したまま K を早く離した箇所を見てみましょう。旧版のキーボード記録のため、判定はローカル推定です。上の画像はゲーム判定を照合済みの「U.N.オーエンは彼女なのか？」（0083、6K Hard）です。">Explore “Yurikago no Uta” (0284, 6K Lunatic). At 87.273 s the K hold ends early while L stays down. This older keyboard recording uses local estimates. The screenshots above show a different play, “U.N. Owen Was Her?” (0083, 6K Hard), with verified game judgements.</p><p class="g-tip" data-zh="网页只展示预置的互动报告，不录制输入，也无需上传文件。录制自己的演奏请使用 Windows 版。" data-ja="ブラウザーでは用意された記録を表示します。入力の記録やファイルのアップロードは行いません。自分の演奏を記録するには Windows 版をお使いください。">The browser only displays a preloaded play. No uploads or input recording are involved. To record your own plays, download the Windows app.</p></div></section>
+<div class="outro"><a data-language href="./" data-zh="查看示例报告" data-ja="サンプルレポートを見る">View sample report</a><a href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/tag/timing-v0.12.0" data-zh="在 GitHub 下载 EXE" data-ja="GitHub で EXE をダウンロード">Download EXE on GitHub</a></div>
+  </main>
+  <footer class="site-footer">
+    <nav class="site-footer-links" aria-label="Footer" data-aria-zh="页脚" data-aria-ja="フッター">
+      <a class="footer-brand" href="../../index.html" aria-label="FrSCN home" data-aria-zh="FrSCN 首页" data-aria-ja="FrSCN ホーム">FrSCN<span aria-hidden="true">.</span></a>
+      <a href="https://forms.gle/6vsonCgi7jmncady7" data-zh="提交反馈" data-ja="フィードバックを送る">Submit feedback</a>
+      <a href="https://github.com/JesseLiOH">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
 </body>
 </html>
