@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Compare chart accuracy and scores in Touhou Danmaku Kagura Phantasia Lost with Scatter Analyzer.">
+  <meta name="description" content="Review your timing with Timing Analyzer and compare scores with Scatter Analyzer in Touhou Danmaku Kagura Phantasia Lost.">
   <title>DankaguPL Lab · FrSCN</title>
   <link rel="stylesheet" href="../assets/home.css?v=site-nav-2">
   <link rel="stylesheet" href="../assets/footer.css">
@@ -37,6 +37,7 @@
         <p class="lab-kicker">Unofficial fan project</p>
         <h1 id="lab-title">DankaguPL <span>Lab<span class="lab-period">.</span></span></h1>
         <p class="lab-lead">A closer look at your plays in <em>Touhou Danmaku Kagura Phantasia Lost</em>.</p>
+        <nav class="ta-jump" aria-label="Lab tools"><a href="#timing-analyzer">Timing Analyzer ↓</a><a href="#scatter-analyzer">Scatter Analyzer ↓</a></nav>
       </div>
       <div class="lab-art" aria-hidden="true">
         <div class="lab-lanes">
@@ -55,6 +56,52 @@
           <span class="lab-beat" style="--lane:1;--time:95%"></span>
         </div>
       </div>
+    </section>
+
+    <section class="lab-analyzer" id="timing-analyzer" aria-labelledby="timing-title">
+      <div class="lab-feature">
+        <div class="lab-tool-heading">
+          <img width="44" height="44" src="./timing-analyzer/app-icon.svg" alt="">
+          <h2 id="timing-title">Timing Analyzer</h2>
+        </div>
+        <p class="ta-intro">Which lane broke your combo? Line up your presses and releases with the chart, then zoom in on the moment you missed.</p>
+        <ul class="lab-features">
+          <li><strong>Record a 4K or 6K play.</strong> Keep your in-game keyboard or controller settings.</li>
+          <li><strong>Review a passage.</strong> Check each note in a chord and see when you released a hold.</li>
+          <li><strong>See where you rush or lag.</strong> Filter the scatter plot and histogram by lane or time range. The report marks verified game judgements and local estimates.</li>
+        </ul>
+        <div class="lab-actions">
+          <a class="lab-action-primary" href="https://github.com/JesseLiOH/JesseLiOH.github.io/releases/tag/timing-v0.12.0"><span class="lab-icon lab-icon-download" aria-hidden="true"></span>Download EXE on GitHub</a>
+          <a class="lab-action" href="./timing-analyzer/learn.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5Q16 3 12 6v14"/></svg>Learn more</a>
+          <a class="lab-action" href="./timing-analyzer/"><span class="lab-icon lab-icon-play" aria-hidden="true"></span>View sample report</a>
+        </div>
+        <p class="lab-formats">v0.12.0 · Windows x64 · English, 简体中文, 日本語</p>
+        <p class="lab-formats">Recording runs locally in the Windows app. The interactive sample opens a prerecorded play in your browser. No upload required.</p>
+      </div>
+      <figure class="lab-demo ta-sample">
+        <div class="lab-demo-header"><span lang="ja">揺籃の唄</span><span class="ta-level">6K · Lunatic 21</span></div>
+          <svg viewBox="0 0 390 244" role="img" aria-labelledby="hold-label">
+            <title id="hold-label">The K hold starts on time, then ends 510 milliseconds early. The L hold continues.</title>
+            <rect width="390" height="244" rx="7" fill="#121116"/>
+            <g stroke="#39343e" fill="none"><path d="M45 34h327M45 69h327M45 104h327M45 139h327M45 174h327M45 209h327M45 34v175M120 34v175M195 34v175M270 34v175M345 34v175"/></g>
+            <g font-size="12" font-family="var(--mono)" fill="#bbb4c1" text-anchor="middle">
+              <text x="45" y="22">87.0</text><text x="120" y="22">87.2</text><text x="195" y="22">87.4</text><text x="270" y="22">87.6</text><text x="345" y="22">87.8 s</text>
+              <text x="22" y="38">S</text><text x="22" y="73">D</text><text x="22" y="108">F</text><text x="22" y="143">J</text><text x="22" y="178" fill="#ff938f">K</text><text x="22" y="213">L</text>
+            </g>
+            <g fill="#cfadff">
+              <rect x="335" y="26" width="7" height="7" rx="2"/><rect x="217" y="61" width="7" height="7" rx="2"/><rect x="98" y="96" width="7" height="7" rx="2"/><rect x="335" y="131" width="7" height="7" rx="2"/>
+              <rect x="102" y="166" width="237" height="6" rx="3"/><rect x="102" y="201" width="237" height="6" rx="3"/>
+            </g>
+            <g fill="#8adbc7">
+              <rect x="347" y="36" width="7" height="7" rx="2"/><rect x="242" y="71" width="7" height="7" rx="2"/><rect x="116" y="106" width="7" height="7" rx="2"/><rect x="365" y="141" width="7" height="7" rx="2"/>
+              <rect x="104" y="176" width="43" height="6" rx="3"/><rect x="106" y="211" width="266" height="6" rx="3"/>
+            </g>
+            <path d="M147 179v-36h24" stroke="#ff938f" fill="none"/><circle cx="147" cy="179" r="4" fill="#ff938f"/>
+            <text x="178" y="147" fill="#ff938f" font-size="13" font-weight="600">510 ms early</text>
+          </svg>
+        <div class="lab-demo-legend"><span>Chart</span><span>Input</span></div>
+        <figcaption>In the sample, both holds start within Perfect. At 87.273 s, K is released while L stays down.</figcaption>
+      </figure>
     </section>
 
     <section class="lab-analyzer" id="scatter-analyzer" aria-labelledby="scatter-title">
