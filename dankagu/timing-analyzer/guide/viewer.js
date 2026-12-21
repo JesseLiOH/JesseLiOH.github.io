@@ -4,39 +4,31 @@ import { lang, t } from '../language.js';
 // scroll position vary by language. Keep the source images free of annotations.
 const shots = {
   main: {
-    size: [1592,1247],
+    size: [1592,1245],
     title: t('Main window','主窗口','メイン画面'),
-    alt: t('Timing Analyzer is ready to record with S D F J K L bound to the six lanes.',
-      '游戏检查已通过，六轨键位为 S D F J K L，可以开始录制。',
-      'ゲームの確認が完了し、6 レーンのキーに S D F J K L を割り当てた状態。'),
-    box: t([28,602,424,728],[28,581,443,705],[28,602,408,727])
-  },
-  settings: {
-    size: [1172,1127],
-    title: t('Settings','设置','設定'),
-    alt: t('Keyboard mode selected with a 15-second challenge countdown.',
-      '设置中已选择键盘模式，挑战倒计时设为 15 秒。',
-      'キーボードモードを選択し、チャレンジ開始までの時間を 15 秒に設定した画面。'),
-    box: t([235,958,359,1008],[145,917,273,967],[190,958,312,1007])
+    alt: t('The game check has passed. Start Recording is available on the main window.',
+      '游戏检查已通过，主窗口的「开始录制」按钮已可用。',
+      'ゲームの確認が完了し、メイン画面の「記録開始」を押せる状態。'),
+    box: t([71,600,470,726],[71,578,488,703],[71,600,454,726])
   },
   timeline: {
-    size: [1635,1343],
-    title: t('Play timeline','演奏时间轴','プレイ結果'),
-    alt: t('Six lanes of Yurikago no Uta with the player’s inputs, chart and judgement windows visible.',
-      '《揺籃の唄》六轨复盘，叠加了实际按键、谱面和判定窗口。',
-      '「揺籃の唄」の 6 レーンに入力、譜面、判定範囲を重ねた画面。'),
-    box: t([1443,575,1557,949],[1443,490,1557,840],[1443,880,1557,1225])
+    size: [1634,1343],
+    title: t('Play timeline','演奏时间轴','演奏タイムライン'),
+    alt: t('Six lanes on chart 0083, Hard 19. Near 30.2 seconds, lane 4 has a chart note and lane 5 has the input.',
+      '0083 的 6K Hard 19 时间轴。约 30.2 秒时，第 4 轨的谱面音符和第 5 轨的输入错开了。',
+      '0083 の 6K Hard 19。30.2 秒付近で 4 レーン目にノーツがあり、入力は 5 レーン目に記録されています。'),
+    box: t([1152,558,1397,633],[1152,619,1397,701],[1152,562,1397,638])
   },
   overview: {
-    size: [1728,1368],
+    size: t([1728,1343],[1728,1343],[1728,1341]),
     title: t('Overview','总览','概要'),
-    alt: t('Timing scatter plot and histogram with 687 Perfect, 20 Brilliant, 6 Great, 2 Bad and 3 Miss.',
-      '打键偏差散点图和直方图，判定为 687 Perfect、20 Brilliant、6 Great、2 Bad、3 Miss。',
-      '打鍵のずれの散布図とヒストグラム。Perfect 687、Brilliant 20、Great 6、Bad 2、Miss 3。'),
-    box: t([1395,267,1528,325],[1368,263,1505,321],[1404,267,1532,324])
+    alt: t('Verified game judgements with 663 Perfect, 48 Brilliant, 10 Great, 5 Miss and a maximum combo of 290 above the scatter plot and histogram.',
+      '总览显示已核对的游戏判定、散点图和直方图。663 Perfect、48 Brilliant、10 Great、5 Miss，最大连击 290。',
+      '照合済みのゲーム判定と散布図、ヒストグラム。Perfect 663、Brilliant 48、Great 10、Miss 5、最大コンボ 290。'),
+    box: t([22,53,609,95],[22,52,595,94],[22,52,570,92])
   }
 };
-const suffix = {en:'en', ja:'ja', zh:'zh_cn'}[lang];
+const suffix = {en:'en', ja:'ja', zh:'zh cn'}[lang];
 const enlarge = t('Enlarge','查看大图','拡大表示');
 const fit = t('Fit to window','适应窗口','全体表示');
 const actual = t('Actual size','原始大小','原寸表示');
@@ -76,7 +68,7 @@ for (const fig of document.querySelectorAll('figure[data-shot]')) {
   const key = fig.dataset.shot;
   const {title, alt, size:[w,h], box:[l,u,r,b]} = shots[key];
   const link = document.createElement('a');
-  link.href = new URL('./' + key + '_' + suffix + '.png',import.meta.url).href;
+  link.href = new URL('./' + key + ' ' + suffix + '.png',import.meta.url).href;
   link.className = 'shot-link';
   link.target = '_blank';
   link.rel = 'noopener';
@@ -86,7 +78,10 @@ for (const fig of document.querySelectorAll('figure[data-shot]')) {
   img.alt = alt;
   img.loading = key === 'main' ? 'eager' : 'lazy';
   img.decoding = 'async';
-  img.onerror = () => { fig.hidden = true; };
+  img.onerror = () => {
+    fig.closest('section').style.gridTemplateColumns = 'minmax(0, 1fr)';
+    fig.hidden = true;
+  };
   img.src = link.href;
   const mark = document.createElement('span');
   mark.className = 'shot-mark';
