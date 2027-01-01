@@ -63,7 +63,23 @@ html[data-reader-theme="light"] .song-reader {
 .song-reader .inner-intro {
   padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3.5vw, 2.5rem);
 }
+.collection .lyric-circle {
+  color: var(--inner-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 .song-reader .reader-back { margin-bottom: 1.1rem; }
+.song-reader .song-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45rem 1.125rem;
+}
+.song-reader .lyric-circle {
+  font: 400 clamp(1rem, 1.3vw, 1.125rem)/1.4 var(--sans);
+  color: var(--inner-muted);
+  overflow-wrap: anywhere;
+}
 .song-reader #song-title {
   font-size: clamp(2.5rem, 5vw, 4rem);
   line-height: 1.08;
